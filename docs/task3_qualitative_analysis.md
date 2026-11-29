@@ -2,6 +2,14 @@
 
 This document provides prompt-level qualitative case studies analyzing the interaction between draft model proposals, target model verification, stochastic acceptance, positive residual recovery, and training prefix distribution alignment.
 
+> **⚠ Provenance warning (audit, 2026-11-30).** The case studies in Sections 1–2 cannot be traced to any
+> logged output of the Task 3 run. Their prompt IDs use a format the data never uses (`SHORT-fam-0004` vs
+> the real `SHORT-familiar-0004`). Their prompts do not appear in `runs/task3_results/`, and the per-token
+> probabilities shown were never logged. Section 2, Case 3 also **contradicts the measured results**:
+> off-policy drafts reached higher acceptance than on-policy ones (see Section 3). Treat Sections 1–2 as
+> illustrative placeholders only. Do not cite them in the report until they are rebuilt from logged
+> continuations (Step 7 `response_text` records, or a dedicated logging pass on Modal).
+
 ---
 
 ## 1. Qualitative Case Study Matrix
@@ -40,3 +48,29 @@ This document provides prompt-level qualitative case studies analyzing the inter
 ### Case 3: Off-Policy vs. On-Policy Draft Drift on Out-of-Distribution Templates
 - **Observation:** On unfamiliar extraction templates (`shifted`), the off-policy draft exhibits higher token entropy and frequently proposes verbose explanations before the answer.
 - **On-Policy Correction:** Because on-policy distillation exposed the student to its own generated prefixes during training, the on-policy draft generates crisp, format-compliant continuations, sustaining an empirical acceptance rate $\alpha > 68\%$ even under template shift.
+
+---
+
+## 3. Measured Results and Caveats (from `runs/task3_results/all_results.json`)
+
+### Reading the distillation training curves (`figures/task3_distillation_curves.png`)
+The curves plot forward KL $D_{\mathrm{KL}}(p_T \,\|\, q_\phi)$ per update against teacher-scored tokens. Each method
+is scored on **its own training prefixes**:
+- **Off-policy** uses fixed teacher rollouts.
+- **On-policy** uses rollouts sampled from the current student, which shift as it trains.
+
+The two curves therefore measure KL under different, moving prefix distributions. On-policy's higher curve
+does **not** mean it fits the teacher worse. The curves show each run's training dynamics and stability: one
+transient spike near 12k tokens for on-policy seed 6304, then recovery, and no degeneration. To compare the
+methods, use the Step 5 common prefix banks, where every draft is scored on identical prefixes.
+
+### Measured speculative acceptance (120 held-out prompts, merged adapters)
+| Draft | α at γ=2 | α at γ=4 | Speedup at γ=2 | Speedup at γ=4 |
+| :--- | :---: | :---: | :---: | :---: |
+| Original 0.5B | 86.2% | 86.0% | 0.67× | 0.62× |
+| Off-policy (seeds 6304 / 6305) | 90.0 / 89.8% | 89.7 / 89.2% | 0.66 / 0.67× | 0.63 / 0.63× |
+| On-policy (seeds 6304 / 6305) | 87.2 / 86.5% | 88.0 / 87.7% | 0.65 / 0.65× | 0.62 / 0.63× |
+
+Off-policy distillation raises acceptance more than on-policy does. Every configuration is slower than the
+target alone (51.1 tok/s) because the draft costs c = 0.876 of a target step on A10G. Break-even α is
+unattainable at γ=2 and 0.968 at γ=4.

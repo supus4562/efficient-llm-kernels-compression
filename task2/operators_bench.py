@@ -236,8 +236,17 @@ def run_operator_grid(
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
 
+    # Report the backends SDPA actually dispatched per dtype (from the per-row probes),
+    # not the list of globally enabled backends, which overstated FlashAttention-2.
+    dispatched_by_dtype: Dict[str, List[str]] = {}
+    for r in grid_results:
+        if r.get("operator") == "sdpa" and r.get("sdpa_backend") not in (None, "N/A"):
+            lst = dispatched_by_dtype.setdefault(r["dtype"], [])
+            if r["sdpa_backend"] not in lst:
+                lst.append(r["sdpa_backend"])
     return {
-        "sdpa_backend": active_backend,
+        "sdpa_backend": dispatched_by_dtype,
+        "sdpa_enabled_backends": active_backend,
         "grid": grid_results,
     }
 

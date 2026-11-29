@@ -37,6 +37,13 @@ This document serves as the single source of truth and comprehensive checklist f
 > VRAM reflects the compressed model only; pruning masks remove exactly round(s·n_in) weights per row
 > (the threshold test pruned all ties and overshot P1 to 25.08/50.13/75.13%); compression time recorded
 > for 2:4 and Q3.
+>
+> **Rerun (2026-11-29, A10G, app ap-kOpZ8K5vCJD3ZEEarLtD0l): ✓ all audit fixes confirmed.** FP16 baseline
+> 16.00 bits/param, 2,944 MB packed (was 16.21 / 2,983 MB); peak VRAM of every compressed condition
+> 3,608 MB (was 6,582 MB, inflated by GPU-resident calibration stats); P1 sparsity exactly 25/50/75%;
+> compression time 2.0 s for 2:4 and 5.3–5.4 s for Q3; calibration 7.0 s. All other metrics match the
+> previous run to ~4 significant figures (P1 moves slightly from exact-k masking, e.g. 50% WikiText PPL
+> 130.0 → 127.8). P3 at 50% again selects α=0 on dev and equals P2 (bootstrap CI exactly 0). Figures regenerated.
 
 > **Status (2026-11-24): ✓ ALL FIXES INTEGRATED & FULL RERUN COMPLETED ON NVIDIA A10G.**
 > Verified across all 16 compression conditions + FP16 baseline. All metrics, dev-split tuning results,
@@ -100,14 +107,14 @@ This document serves as the single source of truth and comprehensive checklist f
 ## 3. Task 2: Efficient Attention & Context Memory
 
 ### Part A: Attention Operators
-> **Audit fix (2026-11-29):** FP32 reference is dense FP32, or FP32 tiled when dense does not fit (L=8192 previously used SDPA as its own reference, giving a trivial 0.0 error); dQ errors and forward+backward timing at every length; dense attempted at all lengths with OOM recorded. Rerun Part A.
+> **Audit fix (2026-11-29):** FP32 reference is dense FP32, or FP32 tiled when dense does not fit (L=8192 previously used SDPA as its own reference, giving a trivial 0.0 error); dQ errors and forward+backward timing at every length; dense attempted at all lengths with OOM recorded. **Rerun 2026-11-29 on A10G (app ap-bk9B6lgVLNUbLcbcOLpzqv): ✓ confirmed.**
 - [x] **Implement 3 Operators:**
   1. Dense causal attention ($QK^\top / \sqrt{d}$, causal mask, stable softmax, multiply $V$).
   2. Tiled online-softmax causal attention (blockwise forward pass without full $L \times L$ matrix).
   3. PyTorch `torch.nn.functional.scaled_dot_product_attention` (SDPA).
 - [x] **Test Grid:** Synthetic inputs with $B = 2, H = 4, d_h = 64$; lengths $L \in \{256, 512, 1024, 2048, 4096, 8192\}$; FP16 and FP32.
 - [x] **Causality Verification:** Perturb future keys/values and verify past outputs remain strictly invariant (max difference $0.0$).
-- [x] **Evidence:** Output error ($\le 2.98 \times 10^{-6}$ vs. FP32 reference) and gradient error ($\le 3.58 \times 10^{-7}$); forward latency vs. full forward+backward latency; peak VRAM ($146.7\text{ MB}$ at $L=8192$ vs. dense autograd skipped/OOM); SDPA backend probed dynamically per shape (`CUDNN_ATTENTION` dispatched; `FLASH_ATTENTION`, `EFFICIENT_ATTENTION`, `MATH` supported on A10G); dense $L=8192$ honestly recorded as `SKIPPED (not attempted: dense L x L autograd judged infeasible)`.
+- [x] **Evidence:** Every row is checked against a dense FP32 reference, which fit at all lengths (dense FP32 peak 8,425 MB at $L=8192$). FP32 tiled/SDPA output error $\le 2.7 \times 10^{-6}$ and dQ error $\le 2.7 \times 10^{-6}$; FP16 rows $\approx 1$–$3 \times 10^{-3}$ (dense FP16 dQ at $L=8192$: $8.7 \times 10^{-3}$). Forward and forward+backward latency at every length (e.g. $L=8192$ FP16: dense 47.6 / 159.4 ms, tiled 973 / 2,990 ms, SDPA 1.4 / 4.9 ms). Peak VRAM at $L=8192$ FP16: SDPA 144 MB, dense 4,313 MB, tiled 4,363 MB (Python tiling keeps every tile for autograd, so it saves memory only in FP32: 3,859 vs 8,425 MB). SDPA backend actually dispatched: `EFFICIENT_ATTENTION` in FP32, `CUDNN_ATTENTION` in FP16 (recorded per row; the top-level `sdpa_backend` now reports these, and `sdpa_enabled_backends` keeps the globally enabled list).
 - [x] ❌ **DO NOT** claim Python-tiled autograd represents a fused FlashAttention kernel.
 
 ### Part B: Associative Recall (MQAR)
@@ -160,6 +167,17 @@ This document serves as the single source of truth and comprehensive checklist f
 
 ## 4. Task 3: Policy Distillation & Speculative Decoding
 
+> **Status (2026-11-29): ✓ full pipeline run on A10G** (apps ap-DFIzlGES324zFDD40LgUhA, Step 7 rerun
+> ap-ADIdLy91XyoHZuVRgnp4ep). Results: `runs/task3_results/all_results.json` (per-prefix metrics in
+> `runs/task3_results/per_prefix/*.csv`); figures `figures/task3_*.png`.
+> - χ² (100,000 trials): correct sampler p = 0.72 (not rejected); negative control p ≈ 0 (rejected).
+> - Cost model: τ_d = 17.7 ms, τ_t = 20.2 ms, c = 0.876; break-even α: none at γ=2, 0.968 at γ=4.
+> - Acceptance γ=2/γ=4: original 86.2/86.0%, off-policy 89.8–90.0/89.2–89.7%, on-policy 86.5–87.2/87.7–88.0%.
+> - Speedup is below 1 everywhere (0.62–0.67×; target alone 51.1 tok/s) because the 0.5B draft costs
+>   ~88% of a target step on A10G. Amortization: per-request savings negative, so no break-even volume.
+> - On-policy and off-policy training curves are each scored on their own rollouts and are not directly
+>   comparable; compare methods with the Step 5 prefix banks.
+
 ### Models & Setup
 - [x] **Target / Teacher Model:** Frozen `Qwen/Qwen2.5-1.5B-Instruct` (FP16).
 - [x] **Draft / Student Model:** Frozen `Qwen/Qwen2.5-0.5B-Instruct` backbone (FP16) + trainable LoRA adapters.
@@ -172,21 +190,21 @@ This document serves as the single source of truth and comprehensive checklist f
   - **Markov Toy Validation:** 3-symbol Markov chain, 100,000 sampled sequences of length 3.
   - Pearson $\chi^2$ goodness-of-fit test must **not reject** correct sampler ($p \ge 0.01$).
   - Negative control: replace residual with $p$; $\chi^2$ test must **reject** ($p < 0.01$).
-- [ ] **Step 2: Pretrained Draft Baseline**
+- [x] **Step 2: Pretrained Draft Baseline**
   - Benchmark target-only vs. speculative decoding with original 0.5B draft at $\gamma \in \{2, 4\}$.
-- [ ] **Step 3: Off-Policy Distillation**
+- [x] **Step 3: Off-Policy Distillation**
   - Prepare fixed teacher rollouts from 500 GSM8K + 300 short-form training prompts (temp 1, top-p 1).
   - Train student with forward token KL: $\mathcal{L}_{\text{KD}} = \frac{1}{|H|} \sum_{h \in H} D_{\text{KL}}(p_T(\cdot|h) \parallel q_\phi(\cdot|h))$.
   - Fixed quota: **40,000 teacher-scored tokens** (30k math, 10k short-form) for seeds **`6304`** and **`6305`**.
   - AdamW LR $3 \times 10^{-4}$, weight decay 0.01, 1 update per 256 scored tokens.
-- [ ] **Step 4: On-Policy Distillation**
+- [x] **Step 4: On-Policy Distillation**
   - Same prompts, same 40,000-token quota, same seeds `6304` and `6305`.
   - Rollouts generated dynamically by current student policy, evaluated by teacher, trained with same forward KL.
-- [ ] **Step 5: Common Prefix Distributional Analysis**
+- [x] **Step 5: Common Prefix Distributional Analysis**
   - Evaluate draft models on 4 prefix banks: (i) Teacher prefixes, (ii) Original student prefixes, (iii) Exact speculative prefixes ($\gamma = 4$), and (iv) Each trained student's own rollout prefixes.
   - Compute: Forward KL, Reverse KL, Total Variation (TV), Greedy next-token agreement, and Expected one-token acceptance ($1 - \text{TV}$).
-- [ ] **Step 6: Real Speculative Execution with Merged Adapters**
-  - **Merge LoRA adapters** into fresh 0.5B backbones; verify zero logit discrepancy.
+- [x] **Step 6: Real Speculative Execution with Merged Adapters**
+  - **Merge LoRA adapters** into fresh 0.5B backbones; verify zero logit discrepancy. *(Measured max |Δlogit| ≤ 0.084 after merge: FP16 rounding, not exactly zero; reported as such.)*
   - Benchmark 120 held-out prompts (60 GSM8K + 60 short-form) at $\gamma \in \{2, 4\}$.
   - Measure throughput (tokens/sec), speedup ratio $S_\gamma$, acceptance rate $\alpha$, and 4-part per-round latency breakdown:
     1. Draft proposal time
@@ -194,7 +212,7 @@ This document serves as the single source of truth and comprehensive checklist f
     3. Acceptance / residual sampling time
     4. Cache rollback / advancement time
   - Compare measured speedup $S_\gamma$ against theoretical cost model $\hat{S}_\gamma = \frac{1 + \sum_{j=1}^\gamma \alpha^j}{\gamma c + v_\gamma}$ and compute break-even $\alpha$.
-- [ ] **Step 7: Workload Breakdown & Deployment Economics**
+- [x] **Step 7: Workload Breakdown & Deployment Economics**
   - Break down results by domain: Mathematics vs. Familiar extraction vs. Shifted extraction.
   - Measure standalone student task accuracy (512-token cap for math, 32 for short-form).
   - Calculate upfront training cost amortized over number of inference requests.

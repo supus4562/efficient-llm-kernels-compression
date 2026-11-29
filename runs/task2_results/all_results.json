@@ -18,7 +18,15 @@
       }
     },
     "grid": {
-      "sdpa_backend": "FlashAttention-2, MemoryEfficient, Math",
+      "sdpa_backend": {
+        "fp32": [
+          "EFFICIENT_ATTENTION"
+        ],
+        "fp16": [
+          "CUDNN_ATTENTION"
+        ]
+      },
+      "sdpa_enabled_backends": "FlashAttention-2, MemoryEfficient, Math",
       "grid": [
         {
           "dtype": "fp32",
