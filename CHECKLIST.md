@@ -32,6 +32,12 @@ This document serves as the single source of truth and comprehensive checklist f
 
 ## 2. Task 1: Model Compression (Pruning & Quantization)
 
+> **Audit fixes (2026-11-29), rerun Task 1 after clearing its Modal checkpoint state:** FP16 baseline
+> storage no longer includes fake group metadata; calibration statistics live in host memory so peak
+> VRAM reflects the compressed model only; pruning masks remove exactly round(s·n_in) weights per row
+> (the threshold test pruned all ties and overshot P1 to 25.08/50.13/75.13%); compression time recorded
+> for 2:4 and Q3.
+
 > **Status (2026-11-24): ✓ ALL FIXES INTEGRATED & FULL RERUN COMPLETED ON NVIDIA A10G.**
 > Verified across all 16 compression conditions + FP16 baseline. All metrics, dev-split tuning results,
 > paired bootstrap confidence intervals, and publication figures regenerated and verified locally.
@@ -94,6 +100,7 @@ This document serves as the single source of truth and comprehensive checklist f
 ## 3. Task 2: Efficient Attention & Context Memory
 
 ### Part A: Attention Operators
+> **Audit fix (2026-11-29):** FP32 reference is dense FP32, or FP32 tiled when dense does not fit (L=8192 previously used SDPA as its own reference, giving a trivial 0.0 error); dQ errors and forward+backward timing at every length; dense attempted at all lengths with OOM recorded. Rerun Part A.
 - [x] **Implement 3 Operators:**
   1. Dense causal attention ($QK^\top / \sqrt{d}$, causal mask, stable softmax, multiply $V$).
   2. Tiled online-softmax causal attention (blockwise forward pass without full $L \times L$ matrix).

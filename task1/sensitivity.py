@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import torch
 import torch.nn as nn
 from task1.calibration import ActivationStats
-from task1.pruners import get_eligible_linear_modules
+from task1.pruners import get_eligible_linear_modules, per_row_keep_mask
 from task1.quantizers import awq_quantize_layer, quantize_weight_asymmetric
 
 
@@ -81,8 +81,7 @@ def profile_layer_pruning_sensitivity(
                     absolute_curve[name][s] = 0.0
                     continue
 
-                thresh = torch.topk(scores, k=k_prune, largest=False, dim=-1).values[:, -1:]
-                mask = scores > thresh
+                mask = per_row_keep_mask(scores, k_prune)
                 w_pruned = w.float() * mask.float()
 
                 y_pruned = sample_x @ w_pruned.t()
