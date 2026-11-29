@@ -19,3 +19,6 @@ runs/modal_logs/
 *.gz
 checkpoints/
 data/public_locked/
+
+# Task 3 resume state (66 MB; duplicates all_results.json, full copy kept on the Modal volume)
+runs/task3_results/state.json
