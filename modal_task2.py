@@ -259,6 +259,7 @@ def main(
     action: str = "",
     force_rerun: bool = False,
     dgla_only: bool = False,
+    spawn: bool = False,
 ):
     print("=" * 80)
     print("Modal Task 2 Orchestrator (100% Cloud Serverless Execution)")
@@ -309,6 +310,15 @@ def main(
         raise ValueError(f"Unsupported GPU: {gpu}. Choose from: L4, A10G, A100")
 
     print(f"\n[Modal Cloud] Launching Task 2 on NVIDIA {gpu_upper}...")
+    kwargs = dict(
+        smoke_test=smoke_test, part_a=part_a, part_b=part_b, part_c=part_c, run_all=run_all,
+        context_only=context_only, debug=debug, force_rerun=force_rerun, dgla_only=dgla_only,
+    )
+    if spawn:
+        call = launcher.spawn(**kwargs)
+        print(f"[Modal Cloud] Spawned call {call.object_id}; it keeps running after this client exits.")
+        print("[Modal Cloud] Fetch results later with: modal run modal_task2.py --action download")
+        return
     results = launcher.remote(
         smoke_test=smoke_test,
         part_a=part_a,

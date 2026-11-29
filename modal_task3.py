@@ -131,7 +131,34 @@ def _run_task3_in_container(smoke_test: bool = False) -> dict:
     return {"status": "success", "completed_steps": results.get("completed_steps", [])}
 
 
+def _run_case_studies_in_container() -> dict:
+    """Log per-round speculative traces on the 120 held-out prompts for the qualitative analysis."""
+    import sys
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.path.insert(0, "/root/ATML-PA4")
+    from task3.case_studies import run_case_study_traces
+    from task3.config import Task3Paths
+
+    paths = Task3Paths(
+        checkpoint_dir=Path("/root/volume/checkpoints/task3"),
+        results_dir=Path("/root/volume/results/task3"),
+    )
+    save_path = run_case_study_traces(paths, modal_volume=volume, device="cuda")
+    volume.commit()
+    print("[Modal Task 3] ✓ Case-study traces committed.")
+    return {"status": "success", "path": str(save_path)}
+
+
 if app is not None:
+
+    @app.function(
+        image=image,
+        volumes=VOLUME_MOUNTS,
+        gpu="A10G",
+        timeout=3 * 3600,
+    )
+    def run_case_studies_a10g():
+        return _run_case_studies_in_container()
 
     @app.function(
         image=image,
@@ -197,12 +224,24 @@ def main(
         files = [
             "checkpoints/task3/state.json",
             "checkpoints/task3/all_results.json",
+            "checkpoints/task3/case_study_traces.json",
         ]
         for f in files:
             target_file = local_results_dir / Path(f).name
             cmd = f"{modal_cmd} volume get atml-pa4-volume {f} {target_file} --force 2>/dev/null || true"
             os.system(cmd)
         print(f"[Local] ✓ Results synced to {local_results_dir}.")
+        return
+
+    if action == "case-studies":
+        print("\n[Modal Cloud] Launching case-study tracing on NVIDIA A10G...")
+        if spawn:
+            call = run_case_studies_a10g.spawn()
+            print(f"[Modal Cloud] Spawned call {call.object_id}; fetch with `--action download`.")
+            return
+        print(run_case_studies_a10g.remote())
+        os.system(f"{modal_cmd} volume get atml-pa4-volume checkpoints/task3/case_study_traces.json "
+                  f"{local_results_dir / 'case_study_traces.json'} --force 2>/dev/null || true")
         return
 
     gpu_upper = gpu.upper()

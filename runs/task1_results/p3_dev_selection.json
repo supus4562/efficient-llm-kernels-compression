@@ -3,112 +3,112 @@
     "selected": {
       "measure": "relative",
       "alpha": 0.0,
-      "dev_nll": 2.837249815580663
+      "dev_nll": 2.8371385548212755
     },
     "candidates": [
       {
         "measure": "relative",
         "alpha": 0.0,
-        "dev_nll": 2.837249815580663
+        "dev_nll": 2.8371385548212755
       },
       {
         "measure": "relative",
         "alpha": 0.05,
-        "dev_nll": 2.9538605273819716
+        "dev_nll": 2.9537905937538222
       },
       {
         "measure": "relative",
         "alpha": 0.1,
-        "dev_nll": 3.216475216143285
+        "dev_nll": 3.2159365898475722
       },
       {
         "measure": "relative",
         "alpha": 0.15,
-        "dev_nll": 3.8983762856798863
+        "dev_nll": 3.8972471352892613
       },
       {
         "measure": "relative",
         "alpha": 0.25,
-        "dev_nll": 5.54524938654293
+        "dev_nll": 5.5523741361912915
       },
       {
         "measure": "absolute",
         "alpha": 0.05,
-        "dev_nll": 2.9048716326749022
+        "dev_nll": 2.904797040786295
       },
       {
         "measure": "absolute",
         "alpha": 0.1,
-        "dev_nll": 3.5104226786096504
+        "dev_nll": 3.511752671691536
       },
       {
         "measure": "absolute",
         "alpha": 0.15,
-        "dev_nll": 6.319756614252079
+        "dev_nll": 6.319257463727679
       },
       {
         "measure": "absolute",
         "alpha": 0.25,
-        "dev_nll": 7.17557724208048
+        "dev_nll": 7.165000721433158
       }
     ],
     "selection_rule": "argmin mean token NLL on the 32x512 C4 development split",
-    "selection_seconds": 14.891417400999956
+    "selection_seconds": 15.109156916000018
   },
   "s75": {
     "selected": {
       "measure": "relative",
       "alpha": 0.05,
-      "dev_nll": 8.868397692178327
+      "dev_nll": 8.886739055237891
     },
     "candidates": [
       {
         "measure": "relative",
         "alpha": 0.0,
-        "dev_nll": 10.315533363655822
+        "dev_nll": 10.331346127385029
       },
       {
         "measure": "relative",
         "alpha": 0.05,
-        "dev_nll": 8.868397692178327
+        "dev_nll": 8.886739055237891
       },
       {
         "measure": "relative",
         "alpha": 0.1,
-        "dev_nll": 11.446418777137353
+        "dev_nll": 11.441310457054183
       },
       {
         "measure": "relative",
         "alpha": 0.15,
-        "dev_nll": 11.999719548831948
+        "dev_nll": 11.978100920376713
       },
       {
         "measure": "relative",
         "alpha": 0.25,
-        "dev_nll": 12.910652175574853
+        "dev_nll": 12.836867718780578
       },
       {
         "measure": "absolute",
         "alpha": 0.05,
-        "dev_nll": 10.292177562377692
+        "dev_nll": 10.332123937438846
       },
       {
         "measure": "absolute",
         "alpha": 0.1,
-        "dev_nll": 9.804803120413405
+        "dev_nll": 9.82455772803021
       },
       {
         "measure": "absolute",
         "alpha": 0.15,
-        "dev_nll": 9.7396096903284
+        "dev_nll": 9.704792896128914
       },
       {
         "measure": "absolute",
         "alpha": 0.25,
-        "dev_nll": 9.13260729765472
+        "dev_nll": 9.118070419520548
       }
     ],
     "selection_rule": "argmin mean token NLL on the 32x512 C4 development split",
-    "selection_seconds": 15.714264488000026
+    "selection_seconds": 16.009665651999967
   }
 }

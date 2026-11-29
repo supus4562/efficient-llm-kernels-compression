@@ -196,6 +196,7 @@ def main(
     prepare_data: bool = False,
     dry_run: bool = False,
     action: str = "",
+    spawn: bool = False,
 ):
     print("=" * 80)
     print("Modal Task 1 Orchestrator (100% Cloud Serverless Execution)")
@@ -254,6 +255,10 @@ def main(
         raise ValueError(f"Unsupported GPU: {gpu}. Choose from: L4, A10G, A100, T4")
 
     print(f"\n[Modal Cloud] Launching Task 1 on NVIDIA {gpu_upper}...")
+    if spawn:
+        call = launcher.spawn(smoke_test=smoke_test)
+        print(f"[Modal Cloud] Spawned call {call.object_id}; it keeps running after this client exits.")
+        return
     results = launcher.remote(smoke_test=smoke_test)
     print("\n[Modal Cloud] Execution finished successfully.")
 

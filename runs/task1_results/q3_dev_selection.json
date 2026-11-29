@@ -2,7 +2,7 @@
   "Q3_mixed_match_int4": {
     "selected": {
       "measure": "absolute",
-      "dev_nll": 2.62439938300743,
+      "dev_nll": 2.624377644458629,
       "bit_histogram": {
         "2": 1,
         "3": 33,
@@ -13,7 +13,7 @@
     "candidates": [
       {
         "measure": "absolute",
-        "dev_nll": 2.62439938300743,
+        "dev_nll": 2.624377644458629,
         "bit_histogram": {
           "2": 1,
           "3": 33,
@@ -23,7 +23,7 @@
       },
       {
         "measure": "relative",
-        "dev_nll": 2.698549572968903,
+        "dev_nll": 2.698550289624358,
         "bit_histogram": {
           "2": 3,
           "3": 19,
@@ -33,12 +33,12 @@
       }
     ],
     "selection_rule": "argmin mean token NLL on the 32x512 C4 development split",
-    "selection_seconds": 13.315203715000052
+    "selection_seconds": 13.545911049000097
   },
   "Q3_mixed_match_int3": {
     "selected": {
       "measure": "relative",
-      "dev_nll": 3.067278479410011,
+      "dev_nll": 3.067394876200159,
       "bit_histogram": {
         "2": 14,
         "3": 73,
@@ -49,7 +49,7 @@
     "candidates": [
       {
         "measure": "absolute",
-        "dev_nll": 4.458550917892307,
+        "dev_nll": 4.460804321527948,
         "bit_histogram": {
           "2": 41,
           "3": 94,
@@ -59,7 +59,7 @@
       },
       {
         "measure": "relative",
-        "dev_nll": 3.067278479410011,
+        "dev_nll": 3.067394876200159,
         "bit_histogram": {
           "2": 14,
           "3": 73,
@@ -69,6 +69,6 @@
       }
     ],
     "selection_rule": "argmin mean token NLL on the 32x512 C4 development split",
-    "selection_seconds": 13.212475355999914
+    "selection_seconds": 13.373878717000025
   }
 }
