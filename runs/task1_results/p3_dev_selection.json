@@ -1,0 +1,114 @@
+{
+  "s50": {
+    "selected": {
+      "measure": "relative",
+      "alpha": 0.0,
+      "dev_nll": 2.837249815580663
+    },
+    "candidates": [
+      {
+        "measure": "relative",
+        "alpha": 0.0,
+        "dev_nll": 2.837249815580663
+      },
+      {
+        "measure": "relative",
+        "alpha": 0.05,
+        "dev_nll": 2.9538605273819716
+      },
+      {
+        "measure": "relative",
+        "alpha": 0.1,
+        "dev_nll": 3.216475216143285
+      },
+      {
+        "measure": "relative",
+        "alpha": 0.15,
+        "dev_nll": 3.8983762856798863
+      },
+      {
+        "measure": "relative",
+        "alpha": 0.25,
+        "dev_nll": 5.54524938654293
+      },
+      {
+        "measure": "absolute",
+        "alpha": 0.05,
+        "dev_nll": 2.9048716326749022
+      },
+      {
+        "measure": "absolute",
+        "alpha": 0.1,
+        "dev_nll": 3.5104226786096504
+      },
+      {
+        "measure": "absolute",
+        "alpha": 0.15,
+        "dev_nll": 6.319756614252079
+      },
+      {
+        "measure": "absolute",
+        "alpha": 0.25,
+        "dev_nll": 7.17557724208048
+      }
+    ],
+    "selection_rule": "argmin mean token NLL on the 32x512 C4 development split",
+    "selection_seconds": 14.891417400999956
+  },
+  "s75": {
+    "selected": {
+      "measure": "relative",
+      "alpha": 0.05,
+      "dev_nll": 8.868397692178327
+    },
+    "candidates": [
+      {
+        "measure": "relative",
+        "alpha": 0.0,
+        "dev_nll": 10.315533363655822
+      },
+      {
+        "measure": "relative",
+        "alpha": 0.05,
+        "dev_nll": 8.868397692178327
+      },
+      {
+        "measure": "relative",
+        "alpha": 0.1,
+        "dev_nll": 11.446418777137353
+      },
+      {
+        "measure": "relative",
+        "alpha": 0.15,
+        "dev_nll": 11.999719548831948
+      },
+      {
+        "measure": "relative",
+        "alpha": 0.25,
+        "dev_nll": 12.910652175574853
+      },
+      {
+        "measure": "absolute",
+        "alpha": 0.05,
+        "dev_nll": 10.292177562377692
+      },
+      {
+        "measure": "absolute",
+        "alpha": 0.1,
+        "dev_nll": 9.804803120413405
+      },
+      {
+        "measure": "absolute",
+        "alpha": 0.15,
+        "dev_nll": 9.7396096903284
+      },
+      {
+        "measure": "absolute",
+        "alpha": 0.25,
+        "dev_nll": 9.13260729765472
+      }
+    ],
+    "selection_rule": "argmin mean token NLL on the 32x512 C4 development split",
+    "selection_seconds": 15.714264488000026
+  }
+}

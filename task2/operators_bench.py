@@ -92,53 +92,39 @@ def run_operator_grid(
     for dtype in PART_A_DTYPES:
         dtype_str = "fp32" if dtype == torch.float32 else "fp16"
         for L in lengths:
-            # Memory safety: Dense attention at L >= 8192 materializes >2GB matrices multiple times
-            # and OOMs during autograd. We benchmark Tiled and SDPA up to 8192, and record Dense as OOM.
-            is_dense_feasible = (L <= 4096)
-
             torch.manual_seed(6304 + L)
-            # Create fresh tensors directly on device
-            q_ref = torch.randn(B, H, L, d, device=device, dtype=torch.float32, requires_grad=(L <= 2048))
-            k_ref = torch.randn(B, H, L, d, device=device, dtype=torch.float32, requires_grad=(L <= 2048))
-            v_ref = torch.randn(B, H, L, d, device=device, dtype=torch.float32, requires_grad=(L <= 2048))
+            q_ref = torch.randn(B, H, L, d, device=device, dtype=torch.float32, requires_grad=True)
+            k_ref = torch.randn(B, H, L, d, device=device, dtype=torch.float32, requires_grad=True)
+            v_ref = torch.randn(B, H, L, d, device=device, dtype=torch.float32, requires_grad=True)
 
-            # Compute reference output: dense if feasible, otherwise SDPA FP32
-            ref_grad_q = None
-            if is_dense_feasible:
+            # FP32 reference (output and dL/dQ for L = sum(out)). Prefer the explicit dense FP32
+            # computation; if it does not fit, fall back to the FP32 tiled online-softmax
+            # implementation (exact, independent of every SDPA backend). Never use SDPA as its
+            # own reference.
+            reference_impl = "dense_fp32"
+            try:
                 ref_out = dense_causal_attention(q_ref, k_ref, v_ref)
-                if L <= 2048:
-                    ref_loss = ref_out.sum()
-                    ref_loss.backward()
-                    ref_grad_q = q_ref.grad.clone()
-                    q_ref.grad = None
-            else:
-                # Use SDPA FP32 as reference for L=8192 where dense baseline is infeasible
-                ref_out = sdpa_attention(q_ref, k_ref, v_ref)[0]
+                ref_out.sum().backward()
+            except torch.cuda.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                q_ref.grad = None
+                reference_impl = "tiled_fp32"
+                ref_out = tiled_causal_attention(q_ref, k_ref, v_ref, block_size_r=128, block_size_c=128)
+                ref_out.sum().backward()
+            ref_grad_q = q_ref.grad.detach().clone()
+            ref_out = ref_out.detach()
+            q_ref.grad = k_ref.grad = v_ref.grad = None
+            torch.cuda.empty_cache()
 
             sdpa_probe = probe_sdpa_backend(
                 q_ref.detach().to(dtype), k_ref.detach().to(dtype), v_ref.detach().to(dtype)
             )
             # Now benchmark each operator
             for op_name in ["dense", "tiled", "sdpa"]:
-                if op_name == "dense" and not is_dense_feasible:
-                    grid_results.append({
-                        "dtype": dtype_str,
-                        "length": L,
-                        "operator": "dense",
-                        "output_err_vs_fp32": "SKIPPED (not attempted: dense L x L autograd judged infeasible)",
-                        "grad_err_vs_fp32": "SKIPPED (not attempted)",
-                        "fwd_latency_ms": "SKIPPED",
-                        "fwd_bwd_latency_ms": "SKIPPED",
-                        "peak_vram_mb": "SKIPPED",
-                        "sdpa_backend": "N/A",
-                    })
-                    print(f"[{dtype_str.upper()} L={L:<5} dense] OOM (Dense matrix infeasible at L={L})")
-                    continue
-
                 # Prepare test tensors
-                q = q_ref.detach().to(dtype).requires_grad_(L <= 2048)
-                k = k_ref.detach().to(dtype).requires_grad_(L <= 2048)
-                v = v_ref.detach().to(dtype).requires_grad_(L <= 2048)
+                q = q_ref.detach().to(dtype).requires_grad_(True)
+                k = k_ref.detach().to(dtype).requires_grad_(True)
+                v = v_ref.detach().to(dtype).requires_grad_(True)
 
                 def call_op():
                     if op_name == "dense":
@@ -155,7 +141,7 @@ def run_operator_grid(
 
                     # Backward gradient error
                     grad_err = None
-                    if ref_grad_q is not None and (L <= 2048):
+                    if ref_grad_q is not None:
                         try:
                             q.grad = None
                             loss = out.sum()
@@ -189,7 +175,7 @@ def run_operator_grid(
 
                     # Timing: Forward + Backward
                     bwd_ms = None
-                    if L <= 2048:
+                    if True:  # full forward+backward timed at every length that fits in memory
                         for _ in range(3):
                             q.grad = None
                             loss = call_op().sum()
@@ -217,6 +203,7 @@ def run_operator_grid(
                         "fwd_bwd_latency_ms": bwd_ms,
                         "peak_vram_mb": peak_vram_mb,
                         "sdpa_backend": sdpa_probe["dispatched"] if op_name == "sdpa" else "N/A",
+                        "reference_impl": reference_impl,
                         "sdpa_supported_backends": sdpa_probe["supported"] if op_name == "sdpa" else None,
                     }
                     grid_results.append(record)
@@ -238,6 +225,7 @@ def run_operator_grid(
                         "fwd_bwd_latency_ms": "OOM",
                         "peak_vram_mb": f"OOM (device total {torch.cuda.get_device_properties(0).total_memory / 2**20:.0f} MB)",
                         "sdpa_backend": sdpa_probe["dispatched"] if op_name == "sdpa" else "N/A",
+                        "reference_impl": reference_impl,
                         "sdpa_supported_backends": sdpa_probe["supported"] if op_name == "sdpa" else None,
                     })
                     print(f"[{dtype_str.upper()} L={L:<5} {op_name:<5}] OutOfMemoryError (OOM recorded)")

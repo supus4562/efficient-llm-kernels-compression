@@ -233,7 +233,7 @@ def run_task1_pipeline(
     calib_stats_path = config.checkpoint_dir / calib_stats_filename
     if calib_stats_path.exists():
         print(f"\n[Resume] Loading cached calibration stats from {calib_stats_path}...")
-        activation_stats = torch.load(calib_stats_path, map_location=config.device, weights_only=False)
+        activation_stats = torch.load(calib_stats_path, map_location="cpu", weights_only=False).to_host()
     else:
         print("\n" + "=" * 80)
         print("STEP 2: Collecting GPU-Resident Calibration Statistics...")
@@ -253,6 +253,8 @@ def run_task1_pipeline(
         )
         calib_seconds = time.perf_counter() - t_calib
         (config.checkpoint_dir / "calibration_time.json").write_text(json.dumps({"calibration_seconds": calib_seconds}))
+        activation_stats.to_host()
+        torch.cuda.empty_cache()
         torch.save(activation_stats, calib_stats_path)
         state_mgr.commit_volume()
         print(f"[Calibration] Saved stats to {calib_stats_path}")
@@ -314,10 +316,13 @@ def run_task1_pipeline(
         print("=" * 80)
         state_mgr.mark_in_progress(cond)
         restore_pristine_weights()
+        t_c = time.perf_counter()
         prune_structured_2_4(
             model, activation_stats=activation_stats, eligible_projections=config.eligible_projections
         )
+        comp_s = time.perf_counter() - t_c
         metrics = evaluate_condition(cond, is_full_hellaswag=True, uniform_sparsity=0.50, extra={
+            "compression_seconds": comp_s,
             "calibration_layer_output_error": summarize_errors(layer_output_errors(activation_stats)),
         })
         state_mgr.record_completed(cond, metrics)
@@ -602,6 +607,7 @@ def run_task1_pipeline(
             state_mgr.mark_in_progress(cond)
             alloc_map = q3_alloc(sel["measure"], target_bytes)
             restore_pristine_weights()
+            t_c = time.perf_counter()
             quantize_mixed_precision_q3(
                 model,
                 allocation_map=alloc_map,
@@ -612,6 +618,7 @@ def run_task1_pipeline(
             )
             metrics = evaluate_condition(
                 cond, is_full_hellaswag=True, bit_allocations=alloc_map, awq_channel_scales=True, extra={
+                    "compression_seconds": time.perf_counter() - t_c,
                     "bit_allocation_map": alloc_map,
                     "selected_design": sel,
                     "target_budget_bytes": target_bytes,

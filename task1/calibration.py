@@ -56,6 +56,17 @@ class ActivationStats:
         self.sample_inputs: Dict[str, torch.Tensor] = {}
         self.token_count: Dict[str, int] = {}
 
+    def to_host(self) -> "ActivationStats":
+        """Move every statistic to pinned CPU memory. Callers copy the tensors they need to the
+        weight's device on demand, so calibration buffers (~3 GB of sampled inputs) no longer
+        sit on the GPU and inflate peak-allocated-memory measurements of compressed models."""
+        def _h(d):
+            return {k: (v.detach().cpu().pin_memory() if torch.cuda.is_available() else v.detach().cpu())
+                    for k, v in d.items()}
+        self.sq_sum, self.abs_sum, self.abs_max = _h(self.sq_sum), _h(self.abs_sum), _h(self.abs_max)
+        self.sample_inputs = _h(self.sample_inputs)
+        return self
+
     def get_l2_norm(self, name: str) -> torch.Tensor:
         """Return L2 norm per input channel: sqrt(sum(X_j^2))."""
         return torch.sqrt(self.sq_sum[name].float())

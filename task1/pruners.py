@@ -9,6 +9,18 @@ import torch.nn as nn
 from task1.calibration import ActivationStats
 
 
+def per_row_keep_mask(scores: torch.Tensor, k_prune: int) -> torch.Tensor:
+    """Boolean keep-mask that zeroes EXACTLY the k_prune lowest-scoring entries of every row.
+
+    A threshold test (scores > k-th smallest) would also prune every entry tied with the
+    threshold (common for FP16 magnitudes), overshooting the target sparsity.
+    """
+    idx = torch.topk(scores.float(), k=k_prune, largest=False, dim=-1).indices
+    mask = torch.ones_like(scores, dtype=torch.bool)
+    mask.scatter_(-1, idx, False)
+    return mask
+
+
 def get_eligible_linear_modules(
     model: nn.Module, eligible_projections: tuple[str, ...]
 ) -> Dict[str, nn.Linear]:
@@ -55,14 +67,13 @@ def prune_magnitude_p1(
             # Per-row magnitude scores
             scores = torch.abs(w)
 
-            # Find threshold per row using topk along input dim
+            # Exact per-row selection of the k_prune smallest scores
             # Values smaller than the k_prune-th smallest value are zeroed
-            thresh = torch.topk(scores, k=k_prune, largest=False, dim=-1).values[:, -1:]
-            mask = scores > thresh
+            mask = per_row_keep_mask(scores, k_prune)
 
             # Apply mask in place
             w.mul_(mask.to(w.dtype))
-            achieved = float((w == 0).sum().item()) / w.numel()
+            achieved = float((~mask).sum().item()) / w.numel()  # pruned by the mask (excludes pre-existing zeros)
             achieved_sparsities[name] = achieved
 
     return achieved_sparsities
@@ -98,11 +109,10 @@ def prune_wanda_p2(
             l2_norm = activation_stats.get_l2_norm(name).to(w.device).unsqueeze(0)
             scores = torch.abs(w) * l2_norm
 
-            thresh = torch.topk(scores, k=k_prune, largest=False, dim=-1).values[:, -1:]
-            mask = scores > thresh
+            mask = per_row_keep_mask(scores, k_prune)
 
             w.mul_(mask.to(w.dtype))
-            achieved = float((w == 0).sum().item()) / w.numel()
+            achieved = float((~mask).sum().item()) / w.numel()  # pruned by the mask (excludes pre-existing zeros)
             achieved_sparsities[name] = achieved
 
     return achieved_sparsities
@@ -146,7 +156,7 @@ def prune_structured_2_4(
             mask = mask_grouped.view(out_features, in_features)
             w.mul_(mask.to(w.dtype))
 
-            achieved = float((w == 0).sum().item()) / w.numel()
+            achieved = float((~mask).sum().item()) / w.numel()  # pruned by the mask (excludes pre-existing zeros)
             achieved_sparsities[name] = achieved
 
     return achieved_sparsities
@@ -181,11 +191,10 @@ def prune_nonuniform_p3(
             l2_norm = activation_stats.get_l2_norm(name).to(w.device).unsqueeze(0)
             scores = torch.abs(w) * l2_norm
 
-            thresh = torch.topk(scores, k=k_prune, largest=False, dim=-1).values[:, -1:]
-            mask = scores > thresh
+            mask = per_row_keep_mask(scores, k_prune)
 
             w.mul_(mask.to(w.dtype))
-            achieved = float((w == 0).sum().item()) / w.numel()
+            achieved = float((~mask).sum().item()) / w.numel()  # pruned by the mask (excludes pre-existing zeros)
             achieved_sparsities[name] = achieved
 
     return achieved_sparsities

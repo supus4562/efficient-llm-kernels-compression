@@ -89,6 +89,24 @@ def compute_model_packed_storage(
             "avg_bits_per_param": avg_bits_per_param,
         }
 
+    # Unchanged FP16 model: dense 16-bit weights, no quantization metadata.
+    if uniform_bit_width == 16 and not bit_allocations:
+        eligible_payload_bytes = sum(m.weight.numel() * 2 for m in eligible_modules.values())
+        total_bytes = uncompressed_bytes + eligible_payload_bytes
+        return {
+            "mode": "dense_fp16",
+            "total_bytes": total_bytes,
+            "total_megabytes": total_bytes / (1024 ** 2),
+            "uncompressed_bytes": uncompressed_bytes,
+            "eligible_payload_bytes": eligible_payload_bytes,
+            "eligible_metadata_bytes": 0,
+            "eligible_param_count": eligible_param_count,
+            "uncompressed_param_count": uncompressed_param_count,
+            "total_nonzeros": sum(int(torch.count_nonzero(m.weight.data).item()) for m in eligible_modules.values()),
+            "effective_sparsity": 0.0,
+            "avg_bits_per_param": (total_bytes * 8) / (uncompressed_param_count + eligible_param_count),
+        }
+
     # Quantization branch
     for name, module in eligible_modules.items():
         numel = module.weight.numel()
