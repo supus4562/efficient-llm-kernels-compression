@@ -225,7 +225,7 @@ This document serves as the single source of truth and comprehensive checklist f
 - [ ] Paired 95% bootstrap confidence intervals for throughput and acceptance differences.
 - [ ] Time decomposition chart / table: Draft, Verify, Sample, and Cache rollback components.
 - [ ] Cost model analysis: Values of $c$, $v_\gamma$, $\hat{S}_\gamma$, measured $S_\gamma$, and break-even $\alpha$.
-- [ ] Qualitative examples of prompt continuations showing agreements/disagreements.
+- [x] Qualitative examples of prompt continuations showing agreements/disagreements. *(`docs/task3_qualitative_analysis.md`, built from logged traces in `runs/task3_results/case_study_traces.json`.)*
 
 ### Hard Constraints & Don'ts
 - [ ] ❌ **DO NOT** replace exact speculative sampling with greedy token matching (must implement true stochastic acceptance and residual sampling).

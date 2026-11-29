@@ -211,11 +211,17 @@ def run_speculative_generation(
     generator: Optional[torch.Generator] = None,
     profile_latency: bool = False,
     ignore_eos: bool = False,
+    trace: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Execute Exact Speculative Sampling with full KV cache management and 4-part latency profiling.
 
     Returns:
         Dict with generated token ids, accepted tokens, proposal rounds, throughput, and latency decomposition.
+
+    If ``trace`` is a list, one record per round is appended to it (proposed tokens with p(x), q(x) and
+    the acceptance probability, the residual or bonus token, and the top-3 tokens of p and q at a
+    rejected position). Tracing adds host syncs, so it must not be used for timing runs; it does not
+    change the random stream, so tokens match an untraced run with the same generator seed.
     """
     device = input_ids.device
     B, initial_len = input_ids.shape
@@ -326,6 +332,10 @@ def run_speculative_generation(
         accepted_in_round: List[int] = []
         rejected = False
         rejection_idx = -1
+        round_rec: Optional[Dict[str, Any]] = None
+        if trace is not None:
+            round_rec = {"round": total_rounds, "prefix_len": prefix_len - initial_len,
+                         "proposed": [], "residual": None, "bonus": None}
 
         for idx, (prop_tok, q_p) in enumerate(zip(draft_tokens, draft_probs_list)):
             total_draft_tokens += 1
@@ -346,6 +356,20 @@ def run_speculative_generation(
                 generator=generator,
                 negative_control=False,
             )
+
+            if round_rec is not None:
+                p_x = float(p_p[prop_tok].item()); q_x = float(q_p[prop_tok].item())
+                entry = {"token": int(prop_tok), "p": p_x, "q": q_x,
+                         "accept_prob": (min(1.0, p_x / q_x) if q_x > 1e-12 else (1.0 if p_x > 0 else 0.0)),
+                         "accepted": bool(acc)}
+                if not acc:
+                    resid = torch.clamp(p_p.float() - q_p.float(), min=0.0)
+                    entry["residual_mass"] = float(resid.sum().item())
+                    entry["p_top3"] = [[int(i), float(v)] for v, i in zip(*torch.topk(p_p.float(), 3))]
+                    entry["q_top3"] = [[int(i), float(v)] for v, i in zip(*torch.topk(q_p.float(), 3))]
+                    round_rec["residual"] = {"token": int(res_tok), "p": float(p_p[res_tok].item()),
+                                             "q": float(q_p[res_tok].item())}
+                round_rec["proposed"].append(entry)
 
             if acc:
                 accepted_in_round.append(prop_tok)
@@ -373,6 +397,14 @@ def run_speculative_generation(
                 bonus_tok = sample_token_from_probs(bonus_p, generator=generator)
                 accepted_in_round.append(bonus_tok)
                 bonus_token_sampled = True
+                if round_rec is not None:
+                    round_rec["bonus"] = {"token": int(bonus_tok), "p": float(bonus_p[bonus_tok].item())}
+
+        if round_rec is not None:
+            round_rec["n_proposed"] = step_gamma
+            round_rec["drafted"] = [int(t) for t in draft_tokens]  # incl. tokens never examined after a rejection
+            round_rec["emitted"] = [int(t) for t in accepted_in_round]
+            trace.append(round_rec)
 
         if device.type == "cuda":
             torch.cuda.synchronize()
