@@ -242,10 +242,9 @@ def compact_figure():
     """One-row summary for report 3.5-3.6: where adaptive allocation puts the budget, and whether it helps."""
     res = load("all_results.json")
     ps = load("pruning_sensitivity_full.json")
-    ci = load("bootstrap_ci.json")
     p3sel = load("p3_dev_selection.json")["s75"]["selected"]
-    fig, ax = plt.subplots(1, 4, figsize=(19, 4.3), constrained_layout=True,
-                           gridspec_kw={"width_ratios": [1.25, 1.1, 1, 1]})
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.3), constrained_layout=True,
+                           gridspec_kw={"width_ratios": [1.15, 1]})
     cm = plt.get_cmap("tab10")
 
     # (a) P3 75% allocation
@@ -282,38 +281,6 @@ def compact_figure():
     a.grid(True, axis="y", alpha=0.3)
     a.legend(fontsize=7.5, ncol=2, loc="upper left")
 
-    pairs = [("P3_vs_P2_75", "P3−P2\n75%"), ("Q3_vs_Q2_int4", "Q3−Q2\nINT4"), ("Q3_vs_Q2_int3", "Q3−Q2\nINT3")]
-    # (c) NLL differences
-    a = ax[2]
-    for j, (suite, col, mk) in enumerate((("wikitext", "#1b9e77", "o"), ("c4", "#7570b3", "s"))):
-        for i, (k, _) in enumerate(pairs):
-            d = ci[f"{k}_{suite}_ppl"]
-            m, lo, hi = d["mean_diff_pooled_nll"], d["ci_low_pooled_nll"], d["ci_high_pooled_nll"]
-            a.errorbar(i + (j - 0.5) * 0.25, m, yerr=[[m - lo], [hi - m]], fmt=mk, color=col, capsize=4, ms=7,
-                       label=("WikiText-2" if suite == "wikitext" else "C4") if i == 0 else None)
-    a.axhline(0, color="black", lw=1)
-    a.set_xticks(range(3), [p[1] for p in pairs])
-    a.set_xlim(-0.5, 2.5)
-    a.set_ylabel("Δ pooled NLL (nats/token, 95% CI)\n< 0: adaptive better")
-    a.set_title("(c) Likelihood: adaptive − uniform", loc="left")
-    a.grid(True, axis="y", alpha=0.3)
-    a.legend(fontsize=8)
-
-    # (d) HellaSwag
-    a = ax[3]
-    for i, (k, _) in enumerate(pairs):
-        d = ci[f"{k}_hellaswag_acc_norm"]
-        m, lo, hi = 100 * d["mean_diff"], 100 * d["ci_low"], 100 * d["ci_high"]
-        a.errorbar(i, m, yerr=[[m - lo], [hi - m]], fmt="o", color="#d95f02", capsize=4, ms=7,
-                   mfc="white" if d["samples"] == 512 else "#d95f02")
-        a.annotate(f"n = {d['samples']:,}", (i, hi), xytext=(0, 5), textcoords="offset points", ha="center", fontsize=8)
-    a.axhline(0, color="black", lw=1)
-    a.set_xticks(range(3), [p[1] for p in pairs])
-    a.set_xlim(-0.5, 2.5)
-    a.set_ylabel("Δ HellaSwag acc_norm (pp, paired 95% CI)\n> 0: adaptive better")
-    a.set_ylim(a.get_ylim()[0], a.get_ylim()[1] + 1.2)
-    a.set_title("(d) Downstream: adaptive − uniform", loc="left")
-    a.grid(True, axis="y", alpha=0.3)
     save(fig, "task1_adaptive_vs_uniform")
 
 
