@@ -32,12 +32,14 @@ As we can see in the table, SDPA is the fastest with the smallest memory footpri
 \subsection{Part B: Learning and Distance}
 \label{sec:task2-b}
 
-\todo{Setup: MQAR, models, training protocol, regimes, chance baselines.}
+So in this, we also look how context, how attention scales with more context. So we test it on MQAR benchmark in which we first expose our model to key value pairs and then hide the values, and given the key the model has to predict the value. May or mean that the in the test the key was closer to the value, and far means that the key was farther away from the value. This is important because it helps us distinguish between this helps us distinguish the limit at which the attention starts failing.
+
+\todo{Part B learning curves and results paragraphs.}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/task2_partB_curves_heatmap.pdf}
-  \caption{\todo{Part B caption: (a) learning curves for all 14 configs, (b) mixed-regime accuracy by distance bin, each model at its trained K; red lines at W=64 and the 126-token limit.}}
+  \caption{Part B on MQAR ($T{=}256$, $K\in\{4,8,16\}$ key--value pairs; source--query distance: near $<64$, far 128--250, mixed 1--250). Models: 2-layer pre-norm Transformers, $d{=}128$, 4 heads, 436{,}800 trainable parameters (DGLA 437{,}832); AdamW, peak LR $8{\times}10^{-4}$, weight decay 0.01, batch 32, 4{,}500 updates, 200 warm-up then linear decay to 15\% of peak, gradient clip 1.0; seeds 6304--6306. Values are means over the 3 seeds. (a) Training loss, all 14 configurations (symlog $y$; grey dashed line at $\ln 64$). (b) Final-test accuracy (\%) on the mixed test set by distance bin, each model at its trained $K$, plus dense $K{=}16$ with a test-time $W{=}64$ mask; red lines at distance 64 (dashed) and 126 (solid).}
   \label{fig:task2-partB}
 \end{figure}
 
