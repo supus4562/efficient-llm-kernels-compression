@@ -1,0 +1,21 @@
+\section{Task 3: Distillation and Speculative Decoding}
+\todo{Target approximately 2$\frac{1}{3}$ pages. Keep the required correctness, learning, alignment, execution, workload, and qualitative evidence in the main text.}
+
+\subsection{Sampler Correctness}
+\todo{Describe the sampler and its reference distribution. Report the $\chi^2$ test statistic, degrees of freedom, sample size, and $p$-value, plus unit-test coverage and outcomes.}
+
+\subsection{Distillation}
+\todo{Show distillation learning curves, parameter counts, training protocol, and spread across seeds 6304--6306. Define the reported metric and uncertainty.}
+\placeholderfigure{Insert distillation learning curves with seed-level results and uncertainty.}
+
+\subsection{Prefix Alignment}
+\todo{Report KL divergence, total variation (TV), and agreement, with definitions and intervals. State clearly whether the prefix banks were supplied or regenerated; describe their construction and provenance.}
+
+\subsection{Speculative Execution}
+\todo{Report acceptance and throughput. Give the latency breakdown and explicitly state that rollback includes a draft pass. Present and define the cost model, noting that its timing estimate uses a single repetition. Separate measured timings from model-based estimates.}
+
+\subsection{Workload and Cost}
+\todo{Break down workload and cost by domain and sequence length. Define workload composition, cost units, and aggregation.}
+
+\subsection{Qualitative Continuations}
+\todo{Provide representative continuations with prompts, decoding settings, and a clear selection procedure. Avoid cherry-picking or implying that examples establish aggregate quality.}

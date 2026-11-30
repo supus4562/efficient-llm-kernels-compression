@@ -1,0 +1,16 @@
+\section{Experimental Setup}
+\todo{Keep this section to approximately one half page. Report shared experimental details here; include task-specific deviations in the relevant task sections.}
+
+\subsection{Environment}
+\todo{Report GPU (A10G), PyTorch and Transformers versions, numerical precision, and attention backend. Include any relevant runtime or driver details.}
+
+\subsection{Models and Revisions}
+\todo{List every model, its exact pinned revision or commit, tokenizer revision where applicable, and any model-specific configuration.}
+
+\subsection{Data Splits and Seeds}
+We take Qwen/Qwen2.5-1.5B as our baseline on the following manifest: \url{https://github.com/AbDu11aHHH/atml-pa4-datasets}. 128 sequences $\times$ 512 tokens, taken from the C4 train split (rows 0--127 of the manifest) served as the calibration data used to build the compressed models (AWQ, and Wanda). Similarly, 32 sequences $\times$ 512 tokens, also from C4 train (rows 128--159) were taken as the dev split which served the purpose of choosing hyper parameters e.g. P3, and Q3.
+\todo{EDIT: the dev split is loaded from its own file (c4\_development\_locked.jsonl.gz); check that ``rows 128--159'' matches the manifest.}
+\todo{WRITE: evaluation suites --- WikiText-2 (437 windows) and C4 validation (177 windows), 50{,}000 scored tokens each, 512-token windows; HellaSwag 2{,}000 fixed IDs (seed 6304), lm-evaluation-harness prompt format and acc\_norm convention; cite the datasets and tools.}
+
+\subsection{Measurement Protocol}
+\todo{Specify warmups, synchronization, repetitions, aggregation, and uncertainty intervals. Distinguish packed storage from allocated memory throughout.}
