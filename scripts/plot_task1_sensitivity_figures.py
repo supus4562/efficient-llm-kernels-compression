@@ -236,5 +236,87 @@ def main():
     q3_figure(res, load("quant_sensitivity_full.json"), load("q3_dev_selection.json"))
 
 
+
+
+def compact_figure():
+    """One-row summary for report 3.5-3.6: where adaptive allocation puts the budget, and whether it helps."""
+    res = load("all_results.json")
+    ps = load("pruning_sensitivity_full.json")
+    ci = load("bootstrap_ci.json")
+    p3sel = load("p3_dev_selection.json")["s75"]["selected"]
+    fig, ax = plt.subplots(1, 4, figsize=(19, 4.3), constrained_layout=True,
+                           gridspec_kw={"width_ratios": [1.25, 1.1, 1, 1]})
+    cm = plt.get_cmap("tab10")
+
+    # (a) P3 75% allocation
+    a = ax[0]
+    alloc = res["P3_nonuniform_s75"]["allocation_map"]
+    sens = ps[p3sel["measure"]]
+    for i, p in enumerate(PROJS):
+        ks = [k for k in alloc if k.endswith(p)]
+        a.scatter([sens[k] for k in ks], [alloc[k] for k in ks], s=16, color=cm(i), label=p)
+    a.axhline(0.75, color="black", ls="--", lw=1.2, label="P2 uniform 75%")
+    a.axhline(0.85, color="grey", ls=":", lw=1, label="upper bound 0.85")
+    rho = spearmanr([sens[k] for k in alloc], [alloc[k] for k in alloc])[0]
+    a.set_xscale("log")
+    a.set_xlabel(f"Pruning sensitivity ({p3sel['measure']} probe, log)")
+    a.set_ylabel("Assigned sparsity")
+    a.set_title(f"(a) P3 75%: sensitivity → sparsity (ρ = {rho:.2f})", loc="left")
+    a.grid(True, alpha=0.3)
+    a.legend(ncol=2, fontsize=7.5, loc="lower left")
+
+    # (b) Q3 mean bits by projection
+    a = ax[1]
+    x = np.arange(len(PROJS))
+    for j, (c, lab, col, ref) in enumerate((("Q3_mixed_match_int4", "Q3 @ INT4 budget", "#2166ac", 4),
+                                             ("Q3_mixed_match_int3", "Q3 @ INT3 budget", "#ef8a62", 3))):
+        bm = res[c]["bit_allocation_map"]
+        means = [np.mean([v for k, v in bm.items() if k.endswith(p)]) for p in PROJS]
+        a.bar(x + (j - 0.5) * 0.38, means, 0.38, color=col, label=lab)
+        a.axhline(ref, color=col, ls="--", lw=1.2, label=f"Q2 uniform {ref}-bit")
+    a.set_xticks(x, [p.replace("_proj", "") for p in PROJS])
+    a.set_ylabel("Mean assigned bits (over 28 blocks)")
+    a.set_ylim(0, 10)
+    a.set_yticks([0, 2, 3, 4, 6, 8])
+    a.set_title("(b) Q3: bits by projection type", loc="left")
+    a.grid(True, axis="y", alpha=0.3)
+    a.legend(fontsize=7.5, ncol=2, loc="upper left")
+
+    pairs = [("P3_vs_P2_75", "P3−P2\n75%"), ("Q3_vs_Q2_int4", "Q3−Q2\nINT4"), ("Q3_vs_Q2_int3", "Q3−Q2\nINT3")]
+    # (c) NLL differences
+    a = ax[2]
+    for j, (suite, col, mk) in enumerate((("wikitext", "#1b9e77", "o"), ("c4", "#7570b3", "s"))):
+        for i, (k, _) in enumerate(pairs):
+            d = ci[f"{k}_{suite}_ppl"]
+            m, lo, hi = d["mean_diff_pooled_nll"], d["ci_low_pooled_nll"], d["ci_high_pooled_nll"]
+            a.errorbar(i + (j - 0.5) * 0.25, m, yerr=[[m - lo], [hi - m]], fmt=mk, color=col, capsize=4, ms=7,
+                       label=("WikiText-2" if suite == "wikitext" else "C4") if i == 0 else None)
+    a.axhline(0, color="black", lw=1)
+    a.set_xticks(range(3), [p[1] for p in pairs])
+    a.set_xlim(-0.5, 2.5)
+    a.set_ylabel("Δ pooled NLL (nats/token, 95% CI)\n< 0: adaptive better")
+    a.set_title("(c) Likelihood: adaptive − uniform", loc="left")
+    a.grid(True, axis="y", alpha=0.3)
+    a.legend(fontsize=8)
+
+    # (d) HellaSwag
+    a = ax[3]
+    for i, (k, _) in enumerate(pairs):
+        d = ci[f"{k}_hellaswag_acc_norm"]
+        m, lo, hi = 100 * d["mean_diff"], 100 * d["ci_low"], 100 * d["ci_high"]
+        a.errorbar(i, m, yerr=[[m - lo], [hi - m]], fmt="o", color="#d95f02", capsize=4, ms=7,
+                   mfc="white" if d["samples"] == 512 else "#d95f02")
+        a.annotate(f"n = {d['samples']:,}", (i, hi), xytext=(0, 5), textcoords="offset points", ha="center", fontsize=8)
+    a.axhline(0, color="black", lw=1)
+    a.set_xticks(range(3), [p[1] for p in pairs])
+    a.set_xlim(-0.5, 2.5)
+    a.set_ylabel("Δ HellaSwag acc_norm (pp, paired 95% CI)\n> 0: adaptive better")
+    a.set_ylim(a.get_ylim()[0], a.get_ylim()[1] + 1.2)
+    a.set_title("(d) Downstream: adaptive − uniform", loc="left")
+    a.grid(True, axis="y", alpha=0.3)
+    save(fig, "task1_adaptive_vs_uniform")
+
+
 if __name__ == "__main__":
     main()
+    compact_figure()
