@@ -157,6 +157,7 @@ Non-uniform adaptive methods P3 and Q3, as we can see, doesn't allocate importan
 \centering\small
 \caption{Measured kernels on an A10G, batch size 1. \todo{WRITE: INT4 rows run with BF16 activations (torchao tinygemm) and compare against dense BF16; 2:4 compares against dense FP16; 5 warmed-up repetitions.}}
 \label{tab:task1-kernels}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrr}
 \toprule
 Condition & Prefill 512 tok (s) & Prefill 2{,}048 tok (s) & Decode 64 tok (s) & Peak VRAM (MB) \\
@@ -168,7 +169,7 @@ Dense BF16 & 0.036 & 0.13 & 1.12 & 3{,}623 \\
 Q1 INT4 (torchao) & 0.177 & 0.71 & 1.84 & 1{,}975 \\
 Q2 AWQ INT4 (torchao) & 0.180 & 0.73 & 1.98 & 2{,}882 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 These figures are storage estimates only: all accuracy results were obtained
