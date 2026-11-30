@@ -7,7 +7,9 @@
 \section{Task 2: Attention and Context Memory}
 \label{sec:task2}
 
-In this experiment, we target the same area as the previous experiment, albeit from a very different dimension now. When an LLM runs, it generates and stores attention and as the context grows, the memory requirement for this grows as well. This makes inference not only slower, but harder to democratize as well.
+In this experiment, we target the same area as the previous experiment, albeit from a very
+different dimension now. When an LLM runs, it generates and stores KV  as the
+context grows, the memory requirement for this grows as well and so does calculating attention from a large KV cache. This makes inference slower, increase the memory requirement. We analyze different KV-cache and attention mechanism while probing the effects they have on the model's context.
 
 \subsection{Part A: Error, Latency, and Memory}
 \label{sec:task2-a}
