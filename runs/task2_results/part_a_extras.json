@@ -1,0 +1,3937 @@
+{
+  "env": {
+    "gpu": "NVIDIA A10",
+    "gpu_total_mb": 22609.1875,
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "time_utc": "2026-11-30 14:17:59 UTC"
+  },
+  "protocol": {
+    "B": 2,
+    "H": 4,
+    "d": 64,
+    "lengths": [
+      256,
+      512,
+      1024,
+      2048,
+      4096,
+      8192
+    ],
+    "dtypes": [
+      "fp32",
+      "fp16"
+    ],
+    "operators": {
+      "dense": "task2.operators.dense_causal_attention",
+      "tiled": "task2.operators.tiled_causal_attention (128x128)",
+      "sdpa": "F.scaled_dot_product_attention(is_causal=True), default dispatch"
+    },
+    "inputs": "torch.manual_seed(6304 + L); randn FP32 then cast (same as operators_bench)",
+    "loss": "out.sum()",
+    "reference": "dense FP32 (tiled FP32 if dense FP32 OOMs); errors are max |x - ref|",
+    "memory": "torch.cuda.max_memory_allocated / max_memory_reserved after gc + empty_cache + reset_peak_memory_stats; absolute values include the resident input tensors (baseline_* fields); reference tensors are kept on CPU during measurement",
+    "timing": "5 warm-ups + 10 timed reps, each rep bracketed by torch.cuda.synchronize(); perf_counter wall clock"
+  },
+  "grid": [
+    {
+      "dtype": "fp32",
+      "length": 256,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 16.203125,
+        "peak_reserved_mb": 24.0,
+        "peak_allocated_minus_baseline_mb": 14.703125
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 19.71875,
+        "peak_reserved_mb": 24.0,
+        "peak_allocated_minus_baseline_mb": 16.71875
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 22.7119140625,
+        "peak_reserved_mb": 26.0,
+        "peak_allocated_minus_baseline_mb": 19.7119140625
+      },
+      "output_err_vs_fp32": 0.0,
+      "dq_err_vs_fp32": 0.0,
+      "dk_err_vs_fp32": 0.0,
+      "dv_err_vs_fp32": 0.0,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.28722700000027857,
+          0.27701899999943436,
+          0.2916170000002438,
+          0.27603499999973025,
+          0.2733649999999699,
+          0.27176900000025483,
+          0.283970999999994,
+          0.27213800000058797,
+          0.27071199999983975,
+          0.28164200000002637
+        ],
+        "mean_ms": 0.278549500000036,
+        "std_ms": 0.00721932499542583
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.3183739999998991,
+          0.3094519999997658,
+          0.31102699999951966,
+          0.32082900000052206,
+          0.3103280000003039,
+          0.30794999999983474,
+          0.3184269999998435,
+          0.3063089999999491,
+          0.30442300000022016,
+          0.32194500000048976
+        ],
+        "mean_ms": 0.3129064000000348,
+        "std_ms": 0.006385820998419728
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.08780699999933,
+          1.0615259999999793,
+          1.0531450000001996,
+          1.0472520000002206,
+          1.0350609999996152,
+          1.0384820000002293,
+          1.0418510000000936,
+          1.0320579999998358,
+          1.0334560000000437,
+          1.0309120000000505
+        ],
+        "mean_ms": 1.0461549999999598,
+        "std_ms": 0.01768249446314702
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 256,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 12.162109375,
+        "peak_reserved_mb": 26.0,
+        "peak_allocated_minus_baseline_mb": 10.662109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 17.970703125,
+        "peak_reserved_mb": 32.0,
+        "peak_allocated_minus_baseline_mb": 14.970703125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 18.7158203125,
+        "peak_reserved_mb": 32.0,
+        "peak_allocated_minus_baseline_mb": 15.7158203125
+      },
+      "output_err_vs_fp32": 4.76837158203125e-07,
+      "dq_err_vs_fp32": 7.152557373046875e-07,
+      "dk_err_vs_fp32": 2.384185791015625e-06,
+      "dv_err_vs_fp32": 3.814697265625e-06,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.0252980000000633,
+          1.0284000000000404,
+          1.0218679999995928,
+          1.0143140000007378,
+          1.0141289999996417,
+          1.014011999999731,
+          1.0170220000000896,
+          1.0164359999995654,
+          1.0091340000002447,
+          1.0201889999992275
+        ],
+        "mean_ms": 1.0180801999998934,
+        "std_ms": 0.005846115002401449
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.2274300000001404,
+          1.2230380000000096,
+          1.2091979999997449,
+          1.2094239999997924,
+          1.2036210000001546,
+          1.2129469999999642,
+          1.5501090000000772,
+          1.2229960000000872,
+          1.204738000000205,
+          1.2168890000001653
+        ],
+        "mean_ms": 1.248039000000034,
+        "std_ms": 0.10644386388349526
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          3.5001750000001053,
+          3.4917249999999456,
+          3.494095000000641,
+          3.53080500000047,
+          3.509610000000052,
+          3.480975999999636,
+          3.5140900000003583,
+          3.4584579999998866,
+          3.5513350000000443,
+          3.553402999999733
+        ],
+        "mean_ms": 3.508467200000087,
+        "std_ms": 0.030186607986577893
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 256,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "EFFICIENT_ATTENTION",
+      "sdpa_supported_backends": [
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 2.0009765625,
+        "peak_reserved_mb": 4.0,
+        "peak_allocated_minus_baseline_mb": 0.5009765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 3.5087890625,
+        "peak_reserved_mb": 4.0,
+        "peak_allocated_minus_baseline_mb": 0.5087890625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 6.025390625,
+        "peak_reserved_mb": 8.0,
+        "peak_allocated_minus_baseline_mb": 3.025390625
+      },
+      "output_err_vs_fp32": 1.9073486328125e-06,
+      "dq_err_vs_fp32": 2.086162567138672e-06,
+      "dk_err_vs_fp32": 3.337860107421875e-06,
+      "dv_err_vs_fp32": 4.291534423828125e-06,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.07399900000049087,
+          0.06477300000007347,
+          0.06344900000065934,
+          0.0628440000003394,
+          0.06269200000019737,
+          0.06302799999957642,
+          0.06306000000044776,
+          0.06305500000003406,
+          0.06265699999996599,
+          0.06266799999998796
+        ],
+        "mean_ms": 0.06422250000017726,
+        "std_ms": 0.0034917768559726186
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.06720499999968155,
+          0.06972800000060175,
+          0.06641299999987638,
+          0.06487899999996216,
+          0.06483099999954334,
+          0.0642119999998414,
+          0.0640330000001299,
+          0.06422000000050332,
+          0.06411300000053188,
+          0.06386900000077134
+        ],
+        "mean_ms": 0.0653503000001443,
+        "std_ms": 0.0018932348008285302
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.3028450000002181,
+          0.3102940000001553,
+          0.2969400000001343,
+          0.29391400000022827,
+          0.3028069999997385,
+          0.2945310000006529,
+          0.2920529999999033,
+          0.2972930000000318,
+          0.2943200000000701,
+          0.29110100000018235
+        ],
+        "mean_ms": 0.2976098000001315,
+        "std_ms": 0.005991284091595392
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 256,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 0.75,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 12.1953125,
+        "peak_reserved_mb": 26.0,
+        "peak_allocated_minus_baseline_mb": 11.4453125
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 13.953125,
+        "peak_reserved_mb": 26.0,
+        "peak_allocated_minus_baseline_mb": 12.453125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 15.4501953125,
+        "peak_reserved_mb": 32.0,
+        "peak_allocated_minus_baseline_mb": 13.9501953125
+      },
+      "output_err_vs_fp32": 0.0018320083618164062,
+      "dq_err_vs_fp32": 0.003648042678833008,
+      "dk_err_vs_fp32": 0.0033327341079711914,
+      "dv_err_vs_fp32": 0.0025920867919921875,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.29564100000012417,
+          0.27300299999932776,
+          0.2724949999999282,
+          0.28204499999961996,
+          0.27028999999956227,
+          0.26978999999993647,
+          0.2704210000006313,
+          0.3663029999998457,
+          0.27558200000044053,
+          0.2732260000000153
+        ],
+        "mean_ms": 0.28487959999994317,
+        "std_ms": 0.02966460672321167
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.32367900000007666,
+          0.31826599999984495,
+          0.3306119999999524,
+          0.3176780000000434,
+          0.3167500000005319,
+          0.32738799999965096,
+          0.31472399999987744,
+          0.31254399999980365,
+          0.32165000000006216,
+          0.31632700000017167
+        ],
+        "mean_ms": 0.3199618000000015,
+        "std_ms": 0.005766955846260288
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.0840759999997118,
+          1.0764100000004717,
+          1.0644979999998583,
+          1.0715450000002846,
+          1.0710449999997707,
+          1.0626029999993847,
+          1.0615259999999793,
+          1.0773469999998397,
+          1.075705999999954,
+          1.0634880000006675
+        ],
+        "mean_ms": 1.0708243999999922,
+        "std_ms": 0.0076131746217980144
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 256,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 0.75,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 11.662109375,
+        "peak_reserved_mb": 26.0,
+        "peak_allocated_minus_baseline_mb": 10.912109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 17.220703125,
+        "peak_reserved_mb": 30.0,
+        "peak_allocated_minus_baseline_mb": 15.720703125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 17.4658203125,
+        "peak_reserved_mb": 30.0,
+        "peak_allocated_minus_baseline_mb": 15.9658203125
+      },
+      "output_err_vs_fp32": 0.0016683340072631836,
+      "dq_err_vs_fp32": 0.0016951560974121094,
+      "dk_err_vs_fp32": 0.0036792755126953125,
+      "dv_err_vs_fp32": 0.003497600555419922,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.13570700000043,
+          1.1445830000003099,
+          1.12601599999973,
+          1.1249829999995242,
+          1.1201649999996732,
+          1.170027000000573,
+          1.122507999999911,
+          1.117844999999562,
+          1.1342860000000954,
+          1.119394999999912
+        ],
+        "mean_ms": 1.131551499999972,
+        "std_ms": 0.015971511528651748
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.3549300000006426,
+          1.3406649999998521,
+          1.3452420000001908,
+          1.339927000000074,
+          1.3472729999994826,
+          1.352762999999868,
+          1.3333259999992464,
+          1.3296520000007916,
+          1.393225999999359,
+          1.3525589999998644
+        ],
+        "mean_ms": 1.3489562999999372,
+        "std_ms": 0.017659833760521763
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          3.9410349999995375,
+          3.9723980000001546,
+          3.7906789999997414,
+          3.7817129999995203,
+          3.7899329999993014,
+          3.7772529999999804,
+          3.761203999999907,
+          3.889057999999501,
+          4.813101999999958,
+          4.060997999999927
+        ],
+        "mean_ms": 3.957737299999753,
+        "std_ms": 0.31724044943380003
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 256,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "CUDNN_ATTENTION",
+      "sdpa_supported_backends": [
+        "CUDNN_ATTENTION",
+        "FLASH_ATTENTION",
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 0.75,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 1.0087890625,
+        "peak_reserved_mb": 2.0,
+        "peak_allocated_minus_baseline_mb": 0.2587890625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 1.7587890625,
+        "peak_reserved_mb": 2.0,
+        "peak_allocated_minus_baseline_mb": 0.2587890625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 3.517578125,
+        "peak_reserved_mb": 4.0,
+        "peak_allocated_minus_baseline_mb": 2.017578125
+      },
+      "output_err_vs_fp32": 0.0011216402053833008,
+      "dq_err_vs_fp32": 0.0016951560974121094,
+      "dk_err_vs_fp32": 0.0021233558654785156,
+      "dv_err_vs_fp32": 0.0020575523376464844,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.03502800000010353,
+          0.03394199999995351,
+          0.03296099999960944,
+          0.032195999999373726,
+          0.03204200000084256,
+          0.032004999999557526,
+          0.03236800000028239,
+          0.032406999999956554,
+          0.031582000000085486,
+          0.031845999999724484
+        ],
+        "mean_ms": 0.03263769999994892,
+        "std_ms": 0.0010716951318331545
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.0360420000005135,
+          0.03327000000030722,
+          0.03266899999943007,
+          0.03311200000055692,
+          0.03326299999972804,
+          0.03279999999961092,
+          0.03230599999959338,
+          0.03255900000009859,
+          0.03240399999970833,
+          0.03267100000048373
+        ],
+        "mean_ms": 0.03310960000000307,
+        "std_ms": 0.0010840966748765079
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.25693500000034675,
+          0.25128399999996276,
+          0.24394300000007973,
+          0.24256599999983308,
+          0.2593219999997842,
+          0.24522099999924052,
+          0.2399190000001994,
+          0.24097100000020077,
+          0.299649000000457,
+          0.36650699999984937
+        ],
+        "mean_ms": 0.26463169999999536,
+        "std_ms": 0.039906307234868495
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 512,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 36.40625,
+        "peak_reserved_mb": 46.0,
+        "peak_allocated_minus_baseline_mb": 33.40625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 47.4375,
+        "peak_reserved_mb": 68.0,
+        "peak_allocated_minus_baseline_mb": 41.4375
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 72.2978515625,
+        "peak_reserved_mb": 92.0,
+        "peak_allocated_minus_baseline_mb": 66.2978515625
+      },
+      "output_err_vs_fp32": 0.0,
+      "dq_err_vs_fp32": 0.0,
+      "dk_err_vs_fp32": 0.0,
+      "dv_err_vs_fp32": 0.0,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.47957299999978886,
+          0.47992700000065724,
+          0.47603900000048327,
+          0.47709600000089836,
+          0.4748790000004277,
+          0.4774929999999955,
+          0.47376600000070823,
+          0.4749260000007638,
+          0.471982000000537,
+          0.4767249999986234
+        ],
+        "mean_ms": 0.47624060000028834,
+        "std_ms": 0.0024745680294679406
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.48679899999903853,
+          0.4787600000000225,
+          0.4791399999994894,
+          0.4817639999998846,
+          0.48192999999940866,
+          0.4809950000002061,
+          0.4833889999993346,
+          0.480438000000305,
+          0.4842630000005954,
+          0.4786269999996762
+        ],
+        "mean_ms": 0.4816104999997961,
+        "std_ms": 0.0026273895471817473
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.5271080000012205,
+          1.5855450000010762,
+          1.5340809999990768,
+          1.5252579999991411,
+          1.5195959999996234,
+          1.517897000001156,
+          1.5164519999988357,
+          1.5176179999993877,
+          1.5173130000007973,
+          1.5145239999991844
+        ],
+        "mean_ms": 1.52753919999995,
+        "std_ms": 0.02125049292432798
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 512,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 14.162109375,
+        "peak_reserved_mb": 28.0,
+        "peak_allocated_minus_baseline_mb": 11.162109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 34.376953125,
+        "peak_reserved_mb": 48.0,
+        "peak_allocated_minus_baseline_mb": 28.376953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 36.0947265625,
+        "peak_reserved_mb": 50.0,
+        "peak_allocated_minus_baseline_mb": 30.0947265625
+      },
+      "output_err_vs_fp32": 5.960464477539062e-07,
+      "dq_err_vs_fp32": 8.195638656616211e-07,
+      "dk_err_vs_fp32": 4.291534423828125e-06,
+      "dv_err_vs_fp32": 6.67572021484375e-06,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          3.033316999999869,
+          3.04161700000094,
+          3.022745999999188,
+          3.0386999999993947,
+          3.037666999999189,
+          3.028321000000389,
+          3.0124640000011027,
+          3.010212000001289,
+          3.019883000000334,
+          3.0160580000000436
+        ],
+        "mean_ms": 3.026098500000174,
+        "std_ms": 0.011447764917341287
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          3.6433009999985444,
+          3.637000999999529,
+          3.6445470000003866,
+          3.650357999999798,
+          3.64744500000036,
+          3.656124999999122,
+          3.6562980000010015,
+          3.6184620000003775,
+          3.6388340000002017,
+          3.637447000000904
+        ],
+        "mean_ms": 3.6429818000000225,
+        "std_ms": 0.011114424689362239
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          11.176486000000097,
+          10.55496399999889,
+          10.331832000000318,
+          10.54765599999996,
+          11.465285999999963,
+          11.001321000000175,
+          11.12956100000062,
+          11.028203000000403,
+          11.182399999999149,
+          11.141778000000713
+        ],
+        "mean_ms": 10.955948700000029,
+        "std_ms": 0.35719707908890347
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 512,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "EFFICIENT_ATTENTION",
+      "sdpa_supported_backends": [
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 4.0009765625,
+        "peak_reserved_mb": 6.0,
+        "peak_allocated_minus_baseline_mb": 1.0009765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 7.0166015625,
+        "peak_reserved_mb": 8.0,
+        "peak_allocated_minus_baseline_mb": 1.0166015625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 12.048828125,
+        "peak_reserved_mb": 34.0,
+        "peak_allocated_minus_baseline_mb": 6.048828125
+      },
+      "output_err_vs_fp32": 1.7881393432617188e-06,
+      "dq_err_vs_fp32": 1.9073486328125e-06,
+      "dk_err_vs_fp32": 5.245208740234375e-06,
+      "dv_err_vs_fp32": 8.106231689453125e-06,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.10730999999886137,
+          0.10603499999994881,
+          0.10510999999979731,
+          0.10357200000044031,
+          0.10378200000005222,
+          0.10271000000017239,
+          0.10400900000107072,
+          0.10361700000061091,
+          0.10324700000019504,
+          0.1041609999994364
+        ],
+        "mean_ms": 0.10435530000005855,
+        "std_ms": 0.0014024404162276708
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.10873399999944411,
+          0.10636000000019408,
+          0.10530900000027543,
+          0.1055230000002183,
+          0.10513400000000672,
+          0.10658999999968444,
+          0.1052769999994041,
+          0.10482699999947442,
+          0.10471999999950299,
+          0.10452500000113218
+        ],
+        "mean_ms": 0.10569989999993368,
+        "std_ms": 0.001256958626374535
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.4361730000006503,
+          0.4251140000004483,
+          0.4198239999997355,
+          0.4213790000004991,
+          0.4162250000003809,
+          0.4187570000002694,
+          0.41960499999937895,
+          0.42196100000069237,
+          0.4141870000005099,
+          0.4163949999984595
+        ],
+        "mean_ms": 0.4209620000001024,
+        "std_ms": 0.006209144833137993
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 512,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 22.390625,
+        "peak_reserved_mb": 44.0,
+        "peak_allocated_minus_baseline_mb": 20.890625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 27.90625,
+        "peak_reserved_mb": 44.0,
+        "peak_allocated_minus_baseline_mb": 24.90625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 36.2744140625,
+        "peak_reserved_mb": 46.0,
+        "peak_allocated_minus_baseline_mb": 33.2744140625
+      },
+      "output_err_vs_fp32": 0.0017008781433105469,
+      "dq_err_vs_fp32": 0.0025871992111206055,
+      "dk_err_vs_fp32": 0.0037779808044433594,
+      "dv_err_vs_fp32": 0.0022673606872558594,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.29812100000015107,
+          0.27794900000088774,
+          0.27427199999863205,
+          0.28784399999892685,
+          0.27493800000044644,
+          0.2745869999998263,
+          0.2694600000001657,
+          0.27712500000021123,
+          0.269680000000605,
+          0.26927699999923504
+        ],
+        "mean_ms": 0.27732529999990874,
+        "std_ms": 0.009135657417761822
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.32370999999997707,
+          0.31541499999931943,
+          0.3265890000001548,
+          0.31416199999867445,
+          0.31399999999948136,
+          0.32314799999966226,
+          0.31267999999862184,
+          0.31112799999988283,
+          0.3219100000002584,
+          0.31705299999984504
+        ],
+        "mean_ms": 0.31797949999958774,
+        "std_ms": 0.005395439272974303
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.0750489999988844,
+          1.0903399999993013,
+          1.0738230000004734,
+          1.064959000000698,
+          1.066036999999298,
+          1.0858700000007104,
+          1.1749919999992642,
+          1.0690789999987516,
+          1.0630099999993092,
+          1.0562690000011088
+        ],
+        "mean_ms": 1.08194279999978,
+        "std_ms": 0.03428971554184297
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 512,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 12.662109375,
+        "peak_reserved_mb": 26.0,
+        "peak_allocated_minus_baseline_mb": 11.162109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 33.626953125,
+        "peak_reserved_mb": 46.0,
+        "peak_allocated_minus_baseline_mb": 30.626953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 34.1220703125,
+        "peak_reserved_mb": 48.0,
+        "peak_allocated_minus_baseline_mb": 31.1220703125
+      },
+      "output_err_vs_fp32": 0.0016006380319595337,
+      "dq_err_vs_fp32": 0.0014587640762329102,
+      "dk_err_vs_fp32": 0.0026636123657226562,
+      "dv_err_vs_fp32": 0.0033206939697265625,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          3.364620999999346,
+          3.3635549999999625,
+          3.3284600000005327,
+          3.331064999999356,
+          3.3166379999993723,
+          3.3136079999991352,
+          3.3272800000005986,
+          3.3485160000008563,
+          3.3286600000010935,
+          3.343511000000632
+        ],
+        "mean_ms": 3.3365914000000885,
+        "std_ms": 0.01787430196438216
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          4.093511999998967,
+          4.101229999999845,
+          4.077012999999852,
+          4.142636999999283,
+          4.09759000000065,
+          4.095359000000798,
+          4.090801000000255,
+          4.108212000000222,
+          4.087455000000517,
+          4.107591000000355
+        ],
+        "mean_ms": 4.100140000000074,
+        "std_ms": 0.017588294130975343
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          12.04889500000128,
+          12.200396999999086,
+          11.979369999998823,
+          11.87206300000021,
+          11.954918999999009,
+          11.814772000001028,
+          11.983998000001606,
+          11.884735000000646,
+          11.757454999999695,
+          11.799535999999833
+        ],
+        "mean_ms": 11.929614000000122,
+        "std_ms": 0.132790121217928
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 512,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "CUDNN_ATTENTION",
+      "sdpa_supported_backends": [
+        "CUDNN_ATTENTION",
+        "FLASH_ATTENTION",
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 1.5,
+        "baseline_reserved_mb": 2.0,
+        "peak_allocated_mb": 4.0478515625,
+        "peak_reserved_mb": 24.0,
+        "peak_allocated_minus_baseline_mb": 2.5478515625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 5.5478515625,
+        "peak_reserved_mb": 24.0,
+        "peak_allocated_minus_baseline_mb": 2.5478515625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 7.033203125,
+        "peak_reserved_mb": 28.0,
+        "peak_allocated_minus_baseline_mb": 4.033203125
+      },
+      "output_err_vs_fp32": 0.0014584064483642578,
+      "dq_err_vs_fp32": 0.0014587640762329102,
+      "dk_err_vs_fp32": 0.0024335384368896484,
+      "dv_err_vs_fp32": 0.00218963623046875,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.04838300000109541,
+          0.04561699999960922,
+          0.045494000000090296,
+          0.04492800000122088,
+          0.044143000000218535,
+          0.04413000000091927,
+          0.04570900000011591,
+          0.045121999999508944,
+          0.044407999999052095,
+          0.04416600000034521
+        ],
+        "mean_ms": 0.045210000000217576,
+        "std_ms": 0.0012775206893104346
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.04943799999956866,
+          0.045762999999254816,
+          0.04521299999993289,
+          0.04537000000048863,
+          0.04513400000050183,
+          0.04501599999962025,
+          0.04521600000018111,
+          0.045314999999490624,
+          0.0448449999996825,
+          0.044989999999245356
+        ],
+        "mean_ms": 0.04562999999979667,
+        "std_ms": 0.001361351452618662
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.25893599999982087,
+          0.251179000001045,
+          0.25195999999994,
+          0.2608639999994722,
+          0.25095400000019197,
+          0.24980200000079833,
+          0.2567330000005086,
+          0.2532110000004195,
+          0.24793699999925423,
+          0.24772299999931136
+        ],
+        "mean_ms": 0.2529299000000762,
+        "std_ms": 0.004512955682118609
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 1024,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 113.1875,
+        "peak_reserved_mb": 118.0,
+        "peak_allocated_minus_baseline_mb": 107.1875
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 151.25,
+        "peak_reserved_mb": 170.0,
+        "peak_allocated_minus_baseline_mb": 139.25
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 273.0947265625,
+        "peak_reserved_mb": 362.0,
+        "peak_allocated_minus_baseline_mb": 261.0947265625
+      },
+      "output_err_vs_fp32": 0.0,
+      "dq_err_vs_fp32": 0.0,
+      "dk_err_vs_fp32": 0.0,
+      "dv_err_vs_fp32": 0.0,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.6211419999994092,
+          1.6135159999990378,
+          1.616434000000666,
+          1.6129379999991755,
+          1.6137900000003924,
+          1.6163630000001206,
+          1.615072999999967,
+          1.615564999999819,
+          1.6159160000004391,
+          1.619561000000047
+        ],
+        "mean_ms": 1.6160297999999074,
+        "std_ms": 0.002601664843117459
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.6295870000000434,
+          1.6194939999998326,
+          1.619035999999241,
+          1.6195390000000032,
+          1.6234609999994376,
+          1.6256509999994506,
+          1.6194699999996232,
+          1.626230000001172,
+          1.620464999998461,
+          1.6195270000007866
+        ],
+        "mean_ms": 1.6222459999998051,
+        "std_ms": 0.003746247574632244
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          5.034460000000962,
+          5.016894999998911,
+          5.020101999999582,
+          5.0461720000001264,
+          5.050058000000135,
+          5.051594000001103,
+          5.0591739999994445,
+          5.078045999999503,
+          5.0784180000000845,
+          5.06784700000118
+        ],
+        "mean_ms": 5.050276600000103,
+        "std_ms": 0.02171685024859226
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 1024,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 18.162109375,
+        "peak_reserved_mb": 24.0,
+        "peak_allocated_minus_baseline_mb": 12.162109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 88.376953125,
+        "peak_reserved_mb": 108.0,
+        "peak_allocated_minus_baseline_mb": 76.376953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 93.0947265625,
+        "peak_reserved_mb": 108.0,
+        "peak_allocated_minus_baseline_mb": 81.0947265625
+      },
+      "output_err_vs_fp32": 1.0728836059570312e-06,
+      "dq_err_vs_fp32": 9.5367431640625e-07,
+      "dk_err_vs_fp32": 5.4836273193359375e-06,
+      "dv_err_vs_fp32": 1.0967254638671875e-05,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          9.838609000000886,
+          9.725536000001256,
+          9.776800999999224,
+          9.734799000000294,
+          9.73297899999892,
+          9.717395000000906,
+          9.725150000001292,
+          9.695808000000028,
+          9.683793000000662,
+          9.639976000000772
+        ],
+        "mean_ms": 9.727084600000424,
+        "std_ms": 0.05327496166356868
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          11.777822999999188,
+          12.011317000000687,
+          11.926923000000755,
+          11.867133000000862,
+          11.897814999999312,
+          11.940444000000383,
+          11.924647999999038,
+          11.923260000001434,
+          11.978177000001367,
+          11.93698199999993
+        ],
+        "mean_ms": 11.918452200000296,
+        "std_ms": 0.06323439562109648
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          36.86312700000016,
+          36.73086699999928,
+          36.82020000000108,
+          36.8035589999991,
+          36.83030399999865,
+          37.169197000000764,
+          37.15436700000119,
+          36.76629399999953,
+          37.042564000000056,
+          36.84441900000124
+        ],
+        "mean_ms": 36.902489800000104,
+        "std_ms": 0.15947506571632497
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 1024,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "EFFICIENT_ATTENTION",
+      "sdpa_supported_backends": [
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 8.0009765625,
+        "peak_reserved_mb": 22.0,
+        "peak_allocated_minus_baseline_mb": 2.0009765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 14.0322265625,
+        "peak_reserved_mb": 22.0,
+        "peak_allocated_minus_baseline_mb": 2.0322265625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 24.095703125,
+        "peak_reserved_mb": 42.0,
+        "peak_allocated_minus_baseline_mb": 12.095703125
+      },
+      "output_err_vs_fp32": 2.682209014892578e-06,
+      "dq_err_vs_fp32": 1.6689300537109375e-06,
+      "dk_err_vs_fp32": 8.106231689453125e-06,
+      "dv_err_vs_fp32": 1.33514404296875e-05,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.22561300000134565,
+          0.22332300000016403,
+          0.22377500000025918,
+          0.22126999999905195,
+          0.22113200000006827,
+          0.22225000000020145,
+          0.22260299999921074,
+          0.22138900000001627,
+          0.2219439999997519,
+          0.22103499999914789
+        ],
+        "mean_ms": 0.22243339999992173,
+        "std_ms": 0.0014566507403333488
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.22914900000081673,
+          0.22565200000101981,
+          0.2224260000005529,
+          0.224094000000008,
+          0.22342899999827637,
+          0.22363899999966463,
+          0.22389599999961263,
+          0.22344399999951747,
+          0.2262999999995685,
+          0.2259840000000679
+        ],
+        "mean_ms": 0.2248012999999105,
+        "std_ms": 0.0019807229351534966
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.8842779999991279,
+          0.8685220000010929,
+          0.8702019999997646,
+          0.8689739999994117,
+          0.8794749999996299,
+          0.8839659999999583,
+          0.8684050000002941,
+          0.8651769999996617,
+          0.8691689999995589,
+          0.8707039999986677
+        ],
+        "mean_ms": 0.8728871999997168,
+        "std_ms": 0.006956981478121554
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 1024,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 61.15625,
+        "peak_reserved_mb": 78.0,
+        "peak_allocated_minus_baseline_mb": 58.15625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 80.1875,
+        "peak_reserved_mb": 98.0,
+        "peak_allocated_minus_baseline_mb": 74.1875
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 137.0478515625,
+        "peak_reserved_mb": 216.0,
+        "peak_allocated_minus_baseline_mb": 131.0478515625
+      },
+      "output_err_vs_fp32": 0.0026044845581054688,
+      "dq_err_vs_fp32": 0.002514392137527466,
+      "dk_err_vs_fp32": 0.003919839859008789,
+      "dv_err_vs_fp32": 0.0024280548095703125,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.8510099999998744,
+          0.8466699999996052,
+          0.8471899999999977,
+          0.8447870000001245,
+          0.8393709999996446,
+          0.8423369999999153,
+          0.8419560000003656,
+          0.8420939999993493,
+          0.8451340000004137,
+          0.8645490000009914
+        ],
+        "mean_ms": 0.8465098000000282,
+        "std_ms": 0.00714628767372838
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.8552399999999238,
+          0.852047000000411,
+          0.8499050000008168,
+          0.8492129999986275,
+          0.8489980000003783,
+          0.8466169999987727,
+          0.8447770000010735,
+          0.846583999999595,
+          0.849117999999649,
+          0.8479270000005812
+        ],
+        "mean_ms": 0.8490425999999829,
+        "std_ms": 0.002973639490961849
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          2.770893999999302,
+          2.767723999999916,
+          2.764801999999733,
+          2.7611800000002518,
+          2.763160000000653,
+          2.769477000001075,
+          2.7656829999997967,
+          2.7650260000005034,
+          2.763825000000608,
+          2.7662289999987877
+        ],
+        "mean_ms": 2.7658000000000627,
+        "std_ms": 0.0029283741410751013
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 1024,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 14.662109375,
+        "peak_reserved_mb": 28.0,
+        "peak_allocated_minus_baseline_mb": 11.662109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 90.626953125,
+        "peak_reserved_mb": 104.0,
+        "peak_allocated_minus_baseline_mb": 84.626953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 91.7197265625,
+        "peak_reserved_mb": 106.0,
+        "peak_allocated_minus_baseline_mb": 85.7197265625
+      },
+      "output_err_vs_fp32": 0.0018110275268554688,
+      "dq_err_vs_fp32": 0.0015108585357666016,
+      "dk_err_vs_fp32": 0.0036034584045410156,
+      "dv_err_vs_fp32": 0.0038857460021972656,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          10.960335000000043,
+          11.241940999999755,
+          10.836577999999264,
+          10.94397700000016,
+          10.829079000000519,
+          10.859909999998862,
+          10.84734700000034,
+          10.938271999998861,
+          10.847991000000334,
+          10.844872999999922
+        ],
+        "mean_ms": 10.915030299999806,
+        "std_ms": 0.12511292236392432
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          13.208896000000081,
+          13.158305999999342,
+          13.171784999999048,
+          13.120307999999525,
+          13.287393000000591,
+          13.113169999998675,
+          13.301306000000679,
+          13.15502699999982,
+          13.197100000001072,
+          13.058864999999642
+        ],
+        "mean_ms": 13.177215599999847,
+        "std_ms": 0.0753975394876298
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          39.91169499999714,
+          39.845780000000275,
+          39.54473199999953,
+          37.55806000000206,
+          37.15853499999966,
+          37.149732999999685,
+          37.087406000001266,
+          37.18515599999961,
+          37.16960300000238,
+          37.54569400000207
+        ],
+        "mean_ms": 38.01563940000037,
+        "std_ms": 1.2231249858200952
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 1024,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "CUDNN_ATTENTION",
+      "sdpa_supported_backends": [
+        "CUDNN_ATTENTION",
+        "FLASH_ATTENTION",
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 3.0,
+        "baseline_reserved_mb": 4.0,
+        "peak_allocated_mb": 4.0322265625,
+        "peak_reserved_mb": 6.0,
+        "peak_allocated_minus_baseline_mb": 1.0322265625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 7.0322265625,
+        "peak_reserved_mb": 8.0,
+        "peak_allocated_minus_baseline_mb": 1.0322265625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 6.0,
+        "peak_allocated_mb": 14.064453125,
+        "peak_reserved_mb": 34.0,
+        "peak_allocated_minus_baseline_mb": 8.064453125
+      },
+      "output_err_vs_fp32": 0.00112152099609375,
+      "dq_err_vs_fp32": 0.0012640953063964844,
+      "dk_err_vs_fp32": 0.0025115013122558594,
+      "dv_err_vs_fp32": 0.0024003982543945312,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.05713299999854371,
+          0.05490099999860831,
+          0.053993999998169784,
+          0.05426700000299434,
+          0.053850000000466025,
+          0.05383899999955588,
+          0.0541439999999227,
+          0.05400500000263264,
+          0.05369300000168664,
+          0.053787999998888836
+        ],
+        "mean_ms": 0.05436140000014689,
+        "std_ms": 0.0010328542108787187
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.05859899999904883,
+          0.05559699999935219,
+          0.056166000000246186,
+          0.05458900000121503,
+          0.05466500000039787,
+          0.05447299999872257,
+          0.05425600000208419,
+          0.05427800000035177,
+          0.05393900000072449,
+          0.05441900000136002
+        ],
+        "mean_ms": 0.055098100000350314,
+        "std_ms": 0.001401170418916546
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.2741309999976238,
+          0.2648450000002356,
+          0.26457200000251646,
+          0.27292300000070213,
+          0.2623479999996903,
+          0.26117400000202906,
+          0.2596540000006087,
+          0.2705030000029751,
+          0.2625100000024361,
+          0.2612179999985642
+        ],
+        "mean_ms": 0.26538780000073814,
+        "std_ms": 0.0052269615092312045
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 2048,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 412.25,
+        "peak_reserved_mb": 426.0,
+        "peak_allocated_minus_baseline_mb": 400.25
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 552.375,
+        "peak_reserved_mb": 574.0,
+        "peak_allocated_minus_baseline_mb": 528.375
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 1060.1884765625,
+        "peak_reserved_mb": 1342.0,
+        "peak_allocated_minus_baseline_mb": 1036.1884765625
+      },
+      "output_err_vs_fp32": 0.0,
+      "dq_err_vs_fp32": 0.0,
+      "dk_err_vs_fp32": 0.0,
+      "dv_err_vs_fp32": 0.0,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          6.201776999997577,
+          6.195707999999911,
+          6.207010000000679,
+          6.220591999998248,
+          6.211981999999949,
+          6.21762600000153,
+          6.220331000001522,
+          6.226489999999529,
+          6.2110719999992625,
+          6.208662999998893
+        ],
+        "mean_ms": 6.21212509999971,
+        "std_ms": 0.009377986463308613
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          6.1991550000009,
+          6.196766999998715,
+          6.2079409999995505,
+          6.200148999997879,
+          6.206068000000897,
+          6.215567000001698,
+          6.222868000001824,
+          6.224363999997706,
+          6.230055999999706,
+          6.23335199999886
+        ],
+        "mean_ms": 6.213628699999774,
+        "std_ms": 0.013450544937752214
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          19.661819999999608,
+          19.58705199999855,
+          19.583044000000882,
+          19.58719399999964,
+          19.563389999998293,
+          19.567883000000563,
+          19.527860000000175,
+          19.569781000001285,
+          19.557717999997948,
+          19.59459699999755
+        ],
+        "mean_ms": 19.58003389999945,
+        "std_ms": 0.034577662132324154
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 2048,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 26.162109375,
+        "peak_reserved_mb": 44.0,
+        "peak_allocated_minus_baseline_mb": 14.162109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 281.126953125,
+        "peak_reserved_mb": 286.0,
+        "peak_allocated_minus_baseline_mb": 257.126953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 291.8447265625,
+        "peak_reserved_mb": 306.0,
+        "peak_allocated_minus_baseline_mb": 267.8447265625
+      },
+      "output_err_vs_fp32": 5.960464477539062e-07,
+      "dq_err_vs_fp32": 1.0728836059570312e-06,
+      "dk_err_vs_fp32": 9.298324584960938e-06,
+      "dv_err_vs_fp32": 2.193450927734375e-05,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          33.406416000001826,
+          33.27883200000059,
+          33.299235999997734,
+          33.421162999999865,
+          33.55380699999699,
+          33.1582740000016,
+          33.259178999998085,
+          33.311909000001805,
+          33.34012000000186,
+          33.14572900000101
+        ],
+        "mean_ms": 33.31746650000014,
+        "std_ms": 0.12253086042519341
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          41.387000999996815,
+          40.01668500000122,
+          41.160323999999804,
+          40.477406000000826,
+          41.35375499999938,
+          41.76865500000204,
+          41.47439300000144,
+          41.334788000000344,
+          41.290125999999816,
+          40.8759019999998
+        ],
+        "mean_ms": 41.11390350000015,
+        "std_ms": 0.5205151941251858
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          134.8122029999992,
+          136.39331199999916,
+          130.35545800000037,
+          132.8587980000009,
+          132.3467669999978,
+          131.03056099999932,
+          130.8192539999986,
+          133.23218299999695,
+          131.46488599999984,
+          130.15599199999883
+        ],
+        "mean_ms": 132.34694139999908,
+        "std_ms": 2.0305240969007388
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 2048,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "EFFICIENT_ATTENTION",
+      "sdpa_supported_backends": [
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 16.0009765625,
+        "peak_reserved_mb": 22.0,
+        "peak_allocated_minus_baseline_mb": 4.0009765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 28.0634765625,
+        "peak_reserved_mb": 42.0,
+        "peak_allocated_minus_baseline_mb": 4.0634765625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 48.189453125,
+        "peak_reserved_mb": 62.0,
+        "peak_allocated_minus_baseline_mb": 24.189453125
+      },
+      "output_err_vs_fp32": 1.9669532775878906e-06,
+      "dq_err_vs_fp32": 1.7881393432617188e-06,
+      "dk_err_vs_fp32": 9.5367431640625e-06,
+      "dv_err_vs_fp32": 2.6702880859375e-05,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.7250540000001138,
+          0.7255609999994306,
+          0.7485729999991975,
+          0.7226550000005716,
+          0.7487929999996368,
+          0.7160030000008533,
+          0.7435369999981845,
+          0.7599999999996498,
+          0.750499999998766,
+          0.7228040000022418
+        ],
+        "mean_ms": 0.7363479999998646,
+        "std_ms": 0.01543616818381917
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.7309500000012292,
+          0.713075000000174,
+          0.7499210000005974,
+          0.6881049999982736,
+          0.7211110000007181,
+          0.7148000000007926,
+          0.7276479999980268,
+          0.7137079999992579,
+          0.6929599999985214,
+          0.7205090000006464
+        ],
+        "mean_ms": 0.7172786999998237,
+        "std_ms": 0.017839210322314412
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          2.541149999998993,
+          2.5482580000009136,
+          2.539910999999506,
+          2.519007000000073,
+          2.484803000001534,
+          2.5375260000011224,
+          2.5071429999989903,
+          2.598473999999129,
+          2.658179000000871,
+          2.657313000000272
+        ],
+        "mean_ms": 2.5591764000001405,
+        "std_ms": 0.05973378393097827
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 2048,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 212.1875,
+        "peak_reserved_mb": 234.0,
+        "peak_allocated_minus_baseline_mb": 206.1875
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 282.25,
+        "peak_reserved_mb": 298.0,
+        "peak_allocated_minus_baseline_mb": 270.25
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 532.0947265625,
+        "peak_reserved_mb": 810.0,
+        "peak_allocated_minus_baseline_mb": 520.0947265625
+      },
+      "output_err_vs_fp32": 0.0022464990615844727,
+      "dq_err_vs_fp32": 0.0028558969497680664,
+      "dk_err_vs_fp32": 0.004634380340576172,
+      "dv_err_vs_fp32": 0.0029144287109375,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          3.146551000000386,
+          3.1395329999988064,
+          3.1437850000024525,
+          3.137107000000583,
+          3.138652999997049,
+          3.1369350000005625,
+          3.141391999999854,
+          3.1586140000001706,
+          3.15674299999813,
+          3.1578980000013246
+        ],
+        "mean_ms": 3.145721099999932,
+        "std_ms": 0.008811692099606454
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          3.154401999999834,
+          3.144974000001355,
+          3.148311000000348,
+          3.1480790000024683,
+          3.144017000000332,
+          3.1442239999996957,
+          3.1522880000025566,
+          3.1663150000014184,
+          3.16332799999941,
+          3.1616300000010256
+        ],
+        "mean_ms": 3.1527568000008444,
+        "std_ms": 0.008357610620754687
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          10.4608810000002,
+          10.469121999999942,
+          10.485288999998232,
+          10.497480999998032,
+          10.50703800000008,
+          10.554149999997264,
+          10.531313999997849,
+          10.514294000000035,
+          10.520748000001134,
+          10.509282000001008
+        ],
+        "mean_ms": 10.504959899999378,
+        "std_ms": 0.028173620148896097
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 2048,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 18.662109375,
+        "peak_reserved_mb": 24.0,
+        "peak_allocated_minus_baseline_mb": 12.662109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 301.376953125,
+        "peak_reserved_mb": 320.0,
+        "peak_allocated_minus_baseline_mb": 289.376953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 305.4697265625,
+        "peak_reserved_mb": 320.0,
+        "peak_allocated_minus_baseline_mb": 293.4697265625
+      },
+      "output_err_vs_fp32": 0.0016948729753494263,
+      "dq_err_vs_fp32": 0.0016765594482421875,
+      "dk_err_vs_fp32": 0.005818367004394531,
+      "dv_err_vs_fp32": 0.005551338195800781,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          37.45097799999897,
+          37.53033199999933,
+          37.5530899999994,
+          37.349820000002865,
+          37.37850599999959,
+          37.251773000001265,
+          37.56799599999994,
+          37.765464999999665,
+          37.551773000000566,
+          37.55957600000315
+        ],
+        "mean_ms": 37.495930900000474,
+        "std_ms": 0.14384887616669645
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          46.16793900000005,
+          45.838777000000164,
+          45.25340700000058,
+          46.080024000001885,
+          45.60022600000124,
+          45.392231000001004,
+          45.5172769999983,
+          46.27863999999704,
+          45.59976599999871,
+          46.04078999999928
+        ],
+        "mean_ms": 45.776907699999825,
+        "std_ms": 0.353084000094008
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          137.19423200000236,
+          144.23982399999957,
+          145.55344800000114,
+          148.21250399999997,
+          152.0580869999968,
+          147.53742100000267,
+          139.42935700000092,
+          134.64283100000074,
+          134.75945199999728,
+          137.7699029999988
+        ],
+        "mean_ms": 142.13970590000002,
+        "std_ms": 6.164619312415782
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 2048,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "CUDNN_ATTENTION",
+      "sdpa_supported_backends": [
+        "CUDNN_ATTENTION",
+        "FLASH_ATTENTION",
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 6.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 8.0634765625,
+        "peak_reserved_mb": 22.0,
+        "peak_allocated_minus_baseline_mb": 2.0634765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 14.0634765625,
+        "peak_reserved_mb": 22.0,
+        "peak_allocated_minus_baseline_mb": 2.0634765625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 28.126953125,
+        "peak_reserved_mb": 42.0,
+        "peak_allocated_minus_baseline_mb": 16.126953125
+      },
+      "output_err_vs_fp32": 0.0013377666473388672,
+      "dq_err_vs_fp32": 0.002424478530883789,
+      "dk_err_vs_fp32": 0.003309965133666992,
+      "dv_err_vs_fp32": 0.0029144287109375,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.12296299999903226,
+          0.12035600000004365,
+          0.11944499999927416,
+          0.11848300000139034,
+          0.11933599999736089,
+          0.11958300000003419,
+          0.12017299999911302,
+          0.1186820000000921,
+          0.11802700000274058,
+          0.11898099999996248
+        ],
+        "mean_ms": 0.11960289999990437,
+        "std_ms": 0.0013844960126868807
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.12500299999729236,
+          0.12130599999693459,
+          0.12118900000146482,
+          0.12116399999939631,
+          0.12208999999785419,
+          0.1199079999985031,
+          0.1208940000019254,
+          0.11893699999987462,
+          0.1197230000009597,
+          0.1213860000000011
+        ],
+        "mean_ms": 0.12115999999942062,
+        "std_ms": 0.0016449166130471523
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.44180000000082487,
+          0.4288209999998571,
+          0.42789500000139924,
+          0.4246240000007617,
+          0.4267900000023417,
+          0.4218840000014268,
+          0.4308980000011786,
+          0.4226609999982145,
+          0.4215949999988311,
+          0.4240389999985439
+        ],
+        "mean_ms": 0.42710070000033795,
+        "std_ms": 0.006026989889493019
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 4096,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 1592.375,
+        "peak_reserved_mb": 2090.0,
+        "peak_allocated_minus_baseline_mb": 1568.375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 2128.625,
+        "peak_reserved_mb": 2642.0,
+        "peak_allocated_minus_baseline_mb": 2080.625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 4176.3759765625,
+        "peak_reserved_mb": 5714.0,
+        "peak_allocated_minus_baseline_mb": 4128.3759765625
+      },
+      "output_err_vs_fp32": 0.0,
+      "dq_err_vs_fp32": 0.0,
+      "dk_err_vs_fp32": 0.0,
+      "dv_err_vs_fp32": 0.0,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          24.564055999999113,
+          24.480793999998696,
+          24.48239799999996,
+          24.518882999998937,
+          24.51567600000004,
+          24.464435999998813,
+          24.462430999999896,
+          24.500018000001234,
+          24.560497000003068,
+          24.503500999998096
+        ],
+        "mean_ms": 24.505268999999785,
+        "std_ms": 0.03567589479119502
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          24.603694999999703,
+          24.53738199999833,
+          24.516092999999017,
+          24.536579999999475,
+          24.5014139999995,
+          24.471974000000785,
+          24.494031999999777,
+          24.54112799999919,
+          24.489358000000294,
+          24.481899999997836
+        ],
+        "mean_ms": 24.51735559999939,
+        "std_ms": 0.03900203289333902
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          77.83106899999837,
+          77.50943199999938,
+          77.531350000001,
+          77.56201600000168,
+          77.60404400000098,
+          77.47046700000126,
+          77.84358800000035,
+          77.67691800000165,
+          77.63292399999955,
+          77.51115199999958
+        ],
+        "mean_ms": 77.61729600000038,
+        "std_ms": 0.1315649976049486
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 4096,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 42.162109375,
+        "peak_reserved_mb": 64.0,
+        "peak_allocated_minus_baseline_mb": 18.162109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 1005.626953125,
+        "peak_reserved_mb": 1022.0,
+        "peak_allocated_minus_baseline_mb": 957.626953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 1028.3447265625,
+        "peak_reserved_mb": 1064.0,
+        "peak_allocated_minus_baseline_mb": 980.3447265625
+      },
+      "output_err_vs_fp32": 8.940696716308594e-07,
+      "dq_err_vs_fp32": 7.748603820800781e-07,
+      "dk_err_vs_fp32": 2.5272369384765625e-05,
+      "dv_err_vs_fp32": 2.9087066650390625e-05,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          115.12589400000195,
+          115.37100099999975,
+          115.41071599999952,
+          115.19457800000055,
+          115.33665299999996,
+          115.19947500000427,
+          115.64003200000172,
+          115.391448000004,
+          115.03635100000054,
+          115.26926599999854
+        ],
+        "mean_ms": 115.29754140000108,
+        "std_ms": 0.17144938176109945
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          148.3281820000002,
+          150.96591300000028,
+          168.7739939999986,
+          149.88744000000054,
+          152.04359700000225,
+          147.26886000000405,
+          151.32772500000158,
+          153.35038799999978,
+          152.06586299999714,
+          153.6685100000028
+        ],
+        "mean_ms": 152.76804720000072,
+        "std_ms": 5.98081891623364
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          476.62870999999996,
+          501.9591299999959,
+          492.78354100000143,
+          490.83574800000207,
+          491.23461899999654,
+          519.7542989999988,
+          518.7075710000001,
+          513.4576120000033,
+          513.8214110000022,
+          485.33435600000274
+        ],
+        "mean_ms": 500.4516997000003,
+        "std_ms": 15.232761251599939
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 4096,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "EFFICIENT_ATTENTION",
+      "sdpa_supported_backends": [
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 32.0009765625,
+        "peak_reserved_mb": 42.0,
+        "peak_allocated_minus_baseline_mb": 8.0009765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 56.1259765625,
+        "peak_reserved_mb": 82.0,
+        "peak_allocated_minus_baseline_mb": 8.1259765625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 96.376953125,
+        "peak_reserved_mb": 122.0,
+        "peak_allocated_minus_baseline_mb": 48.376953125
+      },
+      "output_err_vs_fp32": 2.1457672119140625e-06,
+      "dq_err_vs_fp32": 2.1457672119140625e-06,
+      "dk_err_vs_fp32": 2.47955322265625e-05,
+      "dv_err_vs_fp32": 2.8133392333984375e-05,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          2.313485999998477,
+          2.4064670000001342,
+          2.375501000003055,
+          2.4108490000003258,
+          2.5002869999966038,
+          2.431543000000147,
+          2.42675599999842,
+          2.426083000003132,
+          2.4433210000012195,
+          2.351558000000864
+        ],
+        "mean_ms": 2.408585100000238,
+        "std_ms": 0.051832360885208754
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          2.3745160000032683,
+          2.362228000002631,
+          2.480189000003463,
+          2.4196549999970784,
+          2.44194399999742,
+          2.5495679999991694,
+          2.505589000001862,
+          2.5751720000002365,
+          2.525470999998447,
+          2.5734520000000316
+        ],
+        "mean_ms": 2.4807784000003608,
+        "std_ms": 0.07848140213489004
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          9.252895999999566,
+          9.492197999996677,
+          9.573952000003771,
+          9.756566000000078,
+          9.779485999999338,
+          9.731090000002496,
+          9.668439000002138,
+          9.660138000000984,
+          9.677935999995668,
+          9.756844999998293
+        ],
+        "mean_ms": 9.634954599999901,
+        "std_ms": 0.16105564609473463
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 4096,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 808.25,
+        "peak_reserved_mb": 1066.0,
+        "peak_allocated_minus_baseline_mb": 796.25
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 1076.375,
+        "peak_reserved_mb": 1322.0,
+        "peak_allocated_minus_baseline_mb": 1052.375
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 2096.1884765625,
+        "peak_reserved_mb": 3370.0,
+        "peak_allocated_minus_baseline_mb": 2072.1884765625
+      },
+      "output_err_vs_fp32": 0.0017343759536743164,
+      "dq_err_vs_fp32": 0.003653367981314659,
+      "dk_err_vs_fp32": 0.004075050354003906,
+      "dv_err_vs_fp32": 0.0032281875610351562,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          12.193539999998393,
+          12.191373000000283,
+          12.20109000000491,
+          12.204708000005837,
+          12.193620999994437,
+          12.191409000003262,
+          12.203668000005052,
+          12.188571999999454,
+          12.192524999996124,
+          12.186779999993291
+        ],
+        "mean_ms": 12.194728600000104,
+        "std_ms": 0.0062434665299225
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          12.17615099999847,
+          12.164812999998276,
+          12.205860000001678,
+          12.205287999996983,
+          12.208676999996726,
+          12.20172699999722,
+          12.215092999994681,
+          12.201914999998564,
+          12.211227999998187,
+          12.212317999996003
+        ],
+        "mean_ms": 12.200306999997679,
+        "std_ms": 0.016518675168240772
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          40.86330799999871,
+          40.86450799999852,
+          40.83678700000348,
+          40.832690000002,
+          40.868344000003276,
+          40.880219000001716,
+          40.85342799999836,
+          40.88130699999937,
+          40.81163499999718,
+          40.79173599999564
+        ],
+        "mean_ms": 40.848396199999826,
+        "std_ms": 0.02971011669122058
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 4096,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 26.662109375,
+        "peak_reserved_mb": 44.0,
+        "peak_allocated_minus_baseline_mb": 14.662109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 1109.876953125,
+        "peak_reserved_mb": 1116.0,
+        "peak_allocated_minus_baseline_mb": 1085.876953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 1119.9697265625,
+        "peak_reserved_mb": 1136.0,
+        "peak_allocated_minus_baseline_mb": 1095.9697265625
+      },
+      "output_err_vs_fp32": 0.0018131732940673828,
+      "dq_err_vs_fp32": 0.0015332698822021484,
+      "dk_err_vs_fp32": 0.00658416748046875,
+      "dv_err_vs_fp32": 0.0068645477294921875,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          139.64317899999656,
+          139.06740300000564,
+          139.35721800000067,
+          138.81169300000096,
+          138.66954499999906,
+          138.77406499999978,
+          139.39762999999772,
+          138.38600399999734,
+          139.3081020000011,
+          138.91613499999522
+        ],
+        "mean_ms": 139.0330973999994,
+        "std_ms": 0.38982050771988513
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          167.76771500000365,
+          164.6609089999984,
+          164.54111799999538,
+          163.7383320000012,
+          165.2129610000017,
+          164.9793849999952,
+          164.7454909999979,
+          164.75385199999693,
+          167.37629799999354,
+          165.4688059999998
+        ],
+        "mean_ms": 165.32448669999837,
+        "std_ms": 1.2720239323421958
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          551.081019999998,
+          564.1171830000005,
+          535.589696999999,
+          526.8540690000023,
+          547.2284139999956,
+          548.1223919999962,
+          576.1585119999993,
+          570.0025519999983,
+          558.8291509999976,
+          552.6601110000015
+        ],
+        "mean_ms": 553.0643100999988,
+        "std_ms": 15.020583972416638
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 4096,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "CUDNN_ATTENTION",
+      "sdpa_supported_backends": [
+        "CUDNN_ATTENTION",
+        "FLASH_ATTENTION",
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 12.0,
+        "baseline_reserved_mb": 20.0,
+        "peak_allocated_mb": 16.1259765625,
+        "peak_reserved_mb": 22.0,
+        "peak_allocated_minus_baseline_mb": 4.1259765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 28.1259765625,
+        "peak_reserved_mb": 42.0,
+        "peak_allocated_minus_baseline_mb": 4.1259765625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 56.251953125,
+        "peak_reserved_mb": 62.0,
+        "peak_allocated_minus_baseline_mb": 32.251953125
+      },
+      "output_err_vs_fp32": 0.0013606101274490356,
+      "dq_err_vs_fp32": 0.0015856027603149414,
+      "dk_err_vs_fp32": 0.00327301025390625,
+      "dv_err_vs_fp32": 0.0032281875610351562,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.33231100000108427,
+          0.3352859999949942,
+          0.3321869999979299,
+          0.3384769999996706,
+          0.33216300000304955,
+          0.3408660000019381,
+          0.3258250000044427,
+          0.32750900000166894,
+          0.32605399999852125,
+          0.3422539999959895
+        ],
+        "mean_ms": 0.3332931999999289,
+        "std_ms": 0.005902814916681843
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          0.32362200000335406,
+          0.3360429999972325,
+          0.32689500000060434,
+          0.351473999998575,
+          0.3393599999981234,
+          0.33000599999866154,
+          0.3297579999994582,
+          0.32717700000262084,
+          0.3187590000024443,
+          0.3401339999982156
+        ],
+        "mean_ms": 0.332322799999929,
+        "std_ms": 0.009537714618650136
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.1227569999974207,
+          1.1137159999989876,
+          1.1369180000002643,
+          1.1282319999992296,
+          1.1108220000011215,
+          1.1289130000022851,
+          1.113449999998295,
+          1.1396799999943141,
+          1.1172220000048583,
+          1.1175709999946548
+        ],
+        "mean_ms": 1.1229280999991431,
+        "std_ms": 0.010126072150436467
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 8192,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 48.0,
+        "peak_allocated_mb": 6280.625,
+        "peak_reserved_mb": 8262.0,
+        "peak_allocated_minus_baseline_mb": 6232.625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 96.0,
+        "baseline_reserved_mb": 96.0,
+        "peak_allocated_mb": 8377.125,
+        "peak_reserved_mb": 10358.0,
+        "peak_allocated_minus_baseline_mb": 8281.125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 96.0,
+        "baseline_reserved_mb": 96.0,
+        "peak_allocated_mb": 16576.7509765625,
+        "peak_reserved_mb": 18550.0,
+        "peak_allocated_minus_baseline_mb": 16480.7509765625
+      },
+      "output_err_vs_fp32": 0.0,
+      "dq_err_vs_fp32": 0.0,
+      "dk_err_vs_fp32": 0.0,
+      "dv_err_vs_fp32": 0.0,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          98.26653899999371,
+          98.23439000000178,
+          98.16668400000594,
+          98.1524039999897,
+          98.32844199999613,
+          98.2061630000004,
+          98.2667189999944,
+          98.19665300000224,
+          98.20852400000035,
+          98.14955299999895
+        ],
+        "mean_ms": 98.21760709999836,
+        "std_ms": 0.057252716263275126
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          98.46771499999818,
+          98.22136400001114,
+          98.43775800000287,
+          98.41962000000137,
+          98.42123200000685,
+          98.55579199999909,
+          98.4819119999969,
+          98.33890599999506,
+          98.33028599999238,
+          98.37048299999651
+        ],
+        "mean_ms": 98.40450680000004,
+        "std_ms": 0.09368916276295534
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          310.6570279999943,
+          310.430384,
+          310.85060800000974,
+          310.5080890000096,
+          310.90625000000216,
+          310.0298349999946,
+          311.13378799999225,
+          309.7920200000033,
+          310.8922570000061,
+          310.0985069999922
+        ],
+        "mean_ms": 310.5298766000004,
+        "std_ms": 0.4406622228375001
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 8192,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 48.0,
+        "peak_allocated_mb": 74.162109375,
+        "peak_reserved_mb": 88.0,
+        "peak_allocated_minus_baseline_mb": 26.162109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 96.0,
+        "baseline_reserved_mb": 96.0,
+        "peak_allocated_mb": 3810.626953125,
+        "peak_reserved_mb": 3824.0,
+        "peak_allocated_minus_baseline_mb": 3714.626953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 96.0,
+        "baseline_reserved_mb": 96.0,
+        "peak_allocated_mb": 3863.2041015625,
+        "peak_reserved_mb": 3896.0,
+        "peak_allocated_minus_baseline_mb": 3767.2041015625
+      },
+      "output_err_vs_fp32": 8.344650268554688e-07,
+      "dq_err_vs_fp32": 9.238719940185547e-07,
+      "dk_err_vs_fp32": 2.47955322265625e-05,
+      "dv_err_vs_fp32": 4.57763671875e-05,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          442.8531100000015,
+          442.0084350000053,
+          441.91684099999406,
+          443.53529500000377,
+          443.63174699999774,
+          443.4439300000008,
+          442.987904000006,
+          442.219154,
+          442.3943859999895,
+          443.8737709999998
+        ],
+        "mean_ms": 442.88645729999985,
+        "std_ms": 0.7204876060073495
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          626.8898929999978,
+          684.5323269999994,
+          721.3193019999977,
+          632.4762220000082,
+          664.5635750000025,
+          663.0186769999966,
+          756.383041999996,
+          679.7683309999911,
+          679.1978130000018,
+          728.700143999987
+        ],
+        "mean_ms": 683.6849325999979,
+        "std_ms": 41.37182511080726
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          2028.0901029999968,
+          2039.0765660000056,
+          2051.4900819999866,
+          1959.9930490000047,
+          2010.1743339999985,
+          2032.7924049999951,
+          2020.6596270000005,
+          1950.646308000003,
+          1915.8063280000022,
+          1905.3232440000015
+        ],
+        "mean_ms": 1991.4052045999995,
+        "std_ms": 53.668571416787415
+      }
+    },
+    {
+      "dtype": "fp32",
+      "length": 8192,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "EFFICIENT_ATTENTION",
+      "sdpa_supported_backends": [
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 48.0,
+        "peak_allocated_mb": 64.0009765625,
+        "peak_reserved_mb": 66.0,
+        "peak_allocated_minus_baseline_mb": 16.0009765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 96.0,
+        "baseline_reserved_mb": 96.0,
+        "peak_allocated_mb": 112.2509765625,
+        "peak_reserved_mb": 114.0,
+        "peak_allocated_minus_baseline_mb": 16.2509765625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 96.0,
+        "baseline_reserved_mb": 96.0,
+        "peak_allocated_mb": 192.751953125,
+        "peak_reserved_mb": 212.0,
+        "peak_allocated_minus_baseline_mb": 96.751953125
+      },
+      "output_err_vs_fp32": 3.2186508178710938e-06,
+      "dq_err_vs_fp32": 1.430511474609375e-06,
+      "dk_err_vs_fp32": 2.6702880859375e-05,
+      "dv_err_vs_fp32": 4.1961669921875e-05,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          10.35743900000341,
+          10.522593000004576,
+          10.693712999994887,
+          10.681395000005978,
+          10.86057399999163,
+          11.088489000002255,
+          11.04086600000187,
+          10.948568000003434,
+          11.159151000001089,
+          11.039010999994048
+        ],
+        "mean_ms": 10.839179900000318,
+        "std_ms": 0.2658169798975954
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          10.43843199998662,
+          10.964127999997686,
+          11.100081000009254,
+          10.888122000011435,
+          10.912124000000745,
+          10.647976000001336,
+          11.096320999996578,
+          10.74852499999679,
+          10.850237000013863,
+          11.114710000001082
+        ],
+        "mean_ms": 10.876065600001539,
+        "std_ms": 0.21739078901081002
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          36.51495400001181,
+          36.18782800000986,
+          35.92968000000951,
+          37.073837000008325,
+          38.06589099998803,
+          37.19330000001264,
+          36.60096100000487,
+          36.51975199998958,
+          35.811447000000385,
+          36.82428999999843
+        ],
+        "mean_ms": 36.672194000003344,
+        "std_ms": 0.6648519521989207
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 8192,
+      "operator": "dense",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 3176.375,
+        "peak_reserved_mb": 4138.0,
+        "peak_allocated_minus_baseline_mb": 3152.375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 4224.625,
+        "peak_reserved_mb": 5202.0,
+        "peak_allocated_minus_baseline_mb": 4176.625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 8320.3759765625,
+        "peak_reserved_mb": 13394.0,
+        "peak_allocated_minus_baseline_mb": 8272.3759765625
+      },
+      "output_err_vs_fp32": 0.0016841888427734375,
+      "dq_err_vs_fp32": 0.008951470255851746,
+      "dk_err_vs_fp32": 0.007869869470596313,
+      "dv_err_vs_fp32": 0.0054950714111328125,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          48.50834900000223,
+          48.43733699999575,
+          48.61547499999119,
+          48.545732999997426,
+          48.59526799998548,
+          48.464905000003,
+          48.47696900000642,
+          48.47603100000697,
+          48.4803500000055,
+          48.50979799999777
+        ],
+        "mean_ms": 48.511021499999174,
+        "std_ms": 0.057833400318035896
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          48.586858999982496,
+          48.42687100000376,
+          48.22535700000685,
+          48.047533000016074,
+          48.504805999982636,
+          48.43275900000776,
+          48.641438999993625,
+          48.58122300001355,
+          48.005246000002444,
+          48.45072899999536
+        ],
+        "mean_ms": 48.390282200000456,
+        "std_ms": 0.22386089723355912
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          163.35293500000603,
+          162.63195300001598,
+          162.61365299999397,
+          162.2036880000053,
+          162.25697400000172,
+          161.9493390000173,
+          162.48923099999502,
+          162.70107099998654,
+          162.48028199998998,
+          162.55250399999
+        ],
+        "mean_ms": 162.52316300000018,
+        "std_ms": 0.3721174291985553
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 8192,
+      "operator": "tiled",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "N/A",
+      "sdpa_supported_backends": null,
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 42.662109375,
+        "peak_reserved_mb": 64.0,
+        "peak_allocated_minus_baseline_mb": 18.662109375
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 4274.876953125,
+        "peak_reserved_mb": 4292.0,
+        "peak_allocated_minus_baseline_mb": 4226.876953125
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 4296.9697265625,
+        "peak_reserved_mb": 4332.0,
+        "peak_allocated_minus_baseline_mb": 4248.9697265625
+      },
+      "output_err_vs_fp32": 0.0013888180255889893,
+      "dq_err_vs_fp32": 0.0015016794204711914,
+      "dk_err_vs_fp32": 0.006643772125244141,
+      "dv_err_vs_fp32": 0.010555267333984375,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          530.8283420000066,
+          530.6192630000055,
+          529.5383250000043,
+          528.8707469999849,
+          529.879990000012,
+          530.0572789999762,
+          531.7633270000215,
+          531.9181059999778,
+          530.3110520000018,
+          529.6912539999994
+        ],
+        "mean_ms": 530.347768499999,
+        "std_ms": 0.9630263316586812
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          683.3572270000161,
+          761.5819199999976,
+          723.4714530000019,
+          706.8415640000012,
+          708.2215340000175,
+          767.6510679999922,
+          703.6087830000213,
+          695.7701850000149,
+          807.6085519999765,
+          705.785474999999
+        ],
+        "mean_ms": 726.3897761000038,
+        "std_ms": 39.427958916463204
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          2170.157821999993,
+          2252.6474960000087,
+          2198.031304000011,
+          2201.8884930000127,
+          2193.5617019999827,
+          2244.448200000022,
+          2236.8253500000037,
+          2105.9527969999863,
+          2240.604788999974,
+          2167.97276600002
+        ],
+        "mean_ms": 2201.2090719000016,
+        "std_ms": 45.39665627745706
+      }
+    },
+    {
+      "dtype": "fp16",
+      "length": 8192,
+      "operator": "sdpa",
+      "B": 2,
+      "H": 4,
+      "d": 64,
+      "reference_impl": "dense_fp32",
+      "sdpa_backend": "CUDNN_ATTENTION",
+      "sdpa_supported_backends": [
+        "CUDNN_ATTENTION",
+        "FLASH_ATTENTION",
+        "EFFICIENT_ATTENTION",
+        "MATH"
+      ],
+      "mem_fwd_no_grad": {
+        "status": "ok",
+        "baseline_allocated_mb": 24.0,
+        "baseline_reserved_mb": 40.0,
+        "peak_allocated_mb": 32.2509765625,
+        "peak_reserved_mb": 42.0,
+        "peak_allocated_minus_baseline_mb": 8.2509765625
+      },
+      "mem_fwd_grad_enabled": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 56.2509765625,
+        "peak_reserved_mb": 82.0,
+        "peak_allocated_minus_baseline_mb": 8.2509765625
+      },
+      "mem_fwd_bwd": {
+        "status": "ok",
+        "baseline_allocated_mb": 48.0,
+        "baseline_reserved_mb": 60.0,
+        "peak_allocated_mb": 112.501953125,
+        "peak_reserved_mb": 138.0,
+        "peak_allocated_minus_baseline_mb": 64.501953125
+      },
+      "output_err_vs_fp32": 0.001081228256225586,
+      "dq_err_vs_fp32": 0.0010501742362976074,
+      "dk_err_vs_fp32": 0.004139900207519531,
+      "dv_err_vs_fp32": 0.0037431716918945312,
+      "grads_finite": true,
+      "time_fwd_no_grad": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.0710699999947337,
+          1.0655579999934162,
+          1.0710480000000189,
+          1.0792819999778658,
+          1.1236599999904229,
+          1.0864369999978862,
+          1.0833119999915652,
+          1.0780820000206859,
+          1.076775000001362,
+          1.067531000018107
+        ],
+        "mean_ms": 1.0802754999986064,
+        "std_ms": 0.016654549966781847
+      },
+      "time_fwd_grad_enabled": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          1.1204250000105276,
+          1.097667999999885,
+          1.0846630000003188,
+          1.0785960000134764,
+          1.1052030000087143,
+          1.0539330000085556,
+          1.0376609999980246,
+          1.1004469999988942,
+          1.0664669999869147,
+          1.0673600000075112
+        ],
+        "mean_ms": 1.0812423000032823,
+        "std_ms": 0.025435938396751904
+      },
+      "time_fwd_bwd": {
+        "status": "ok",
+        "warmup": 5,
+        "reps": 10,
+        "per_rep_ms": [
+          3.47742099998527,
+          3.4558429999833606,
+          3.4594289999745342,
+          3.4970789999988483,
+          3.7463300000126765,
+          3.773089000020491,
+          3.7370390000148745,
+          3.7711290000004283,
+          3.744976999996652,
+          3.860796999987315
+        ],
+        "mean_ms": 3.652313299997445,
+        "std_ms": 0.15890719700854672
+      }
+    }
+  ],
+  "all_masked_row": {
+    "setup": {
+      "B": 2,
+      "H": 4,
+      "L": 64,
+      "d": 64,
+      "masked_query_row": 10,
+      "mask": "boolean, True = may attend; causal lower triangle with row 10 set all-False",
+      "loss": "out.sum()",
+      "seed": 6304
+    },
+    "sdpa_backends_accepting_bool_mask_fp32": [
+      "EFFICIENT_ATTENTION",
+      "MATH"
+    ],
+    "results": {
+      "fp32": {
+        "dense_explicit_softmax": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "NaN",
+            "any_nan": true,
+            "any_inf": false,
+            "all_finite": false,
+            "all_zero": false,
+            "max_abs": null
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.0,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": false
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "dense_repo_recipe": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.0,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "tiled_repo_recipe_16x16": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "finite_nonzero",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": false,
+            "max_abs": 0.9698925614356995
+          },
+          "other_rows_max_err_vs_fp32_explicit": 7.748603820800781e-07,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_default": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          },
+          "other_rows_max_err_vs_fp32_explicit": 1.6093254089355469e-06,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_forced_MATH": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          },
+          "other_rows_max_err_vs_fp32_explicit": 4.172325134277344e-07,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_forced_EFFICIENT_ATTENTION": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          },
+          "other_rows_max_err_vs_fp32_explicit": 1.6093254089355469e-06,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_forced_CUDNN_ATTENTION": {
+          "status": "unsupported",
+          "error": "No available kernel. Aborting execution."
+        },
+        "sdpa_attn_mask_forced_FLASH_ATTENTION": {
+          "status": "unsupported",
+          "error": "No available kernel. Aborting execution."
+        }
+      },
+      "fp16": {
+        "dense_explicit_softmax": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "NaN",
+            "any_nan": true,
+            "any_inf": false,
+            "all_finite": false,
+            "all_zero": false,
+            "max_abs": null
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.001556396484375,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": false
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "dense_repo_recipe": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "NaN",
+            "any_nan": true,
+            "any_inf": false,
+            "all_finite": false,
+            "all_zero": false,
+            "max_abs": null
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.0016351938247680664,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": false
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "tiled_repo_recipe_16x16": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "finite_nonzero",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": false,
+            "max_abs": 0.97021484375
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.001556396484375,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_default": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.001481771469116211,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_forced_MATH": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.001481771469116211,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_forced_EFFICIENT_ATTENTION": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.001481771469116211,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_forced_CUDNN_ATTENTION": {
+          "status": "ok",
+          "masked_row_output": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          },
+          "other_rows_max_err_vs_fp32_explicit": 0.001481771469116211,
+          "grads_finite": {
+            "dq": true,
+            "dk": true,
+            "dv": true
+          },
+          "masked_row_dq": {
+            "verdict": "zeros",
+            "any_nan": false,
+            "any_inf": false,
+            "all_finite": true,
+            "all_zero": true,
+            "max_abs": 0.0
+          }
+        },
+        "sdpa_attn_mask_forced_FLASH_ATTENTION": {
+          "status": "unsupported",
+          "error": "No available kernel. Aborting execution."
+        }
+      }
+    }
+  }
+}
