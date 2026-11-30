@@ -85,7 +85,7 @@ row = {(r["dtype"], r["length"], r["operator"]): r for r in grid}
 sd = {dt: next(r for r in grid if r["operator"] == "sdpa" and r["dtype"] == dt) for dt in ("fp32", "fp16")}
 bs = A["extra_ablations"]["block_sweep"]
 ext = A["extra_ablations"]["extreme_test"]
-t = HEAD + r"""\begin{table}[t]
+t = HEAD + r"""\begin{table}[H]
 \centering\small
 \caption{Part A at $L{=}8192$ ($B{=}2,H{=}4,d_h{=}64$, A10G, mean of 10 warmed-up runs). Fwd = forward only; F+B = forward+backward. Peak = \texttt{max\_memory\_allocated} during the forward loop (reserved memory was not recorded). Tiled uses $128{\times}128$ tiles with autograd backward.}
 \label{tab:task2-partA}
@@ -199,7 +199,7 @@ names = {"dense": "dense (SDPA)", "window": "window $W{=}64$", "linear": "linear
 impl = {"dense": "fused SDPA, \\texttt{is\\_causal}", "window": "dense scores + bool mask",
         "linear": "cumsum prefix states", "dilated": "dense scores + per-head masks",
         "dgla": "$T{\\times}T$ decay matrix"}
-t = HEAD + r"""\begin{table}[t]
+t = HEAD + r"""\begin{table}[H]
 \centering\small
 \caption{Part B theoretical vs.\ measured cost. Pairs = attended query--key pairs at $T{=}256$ summed over 4 heads $\times$ 2 layers (for linear/DGLA: state updates); Cand.\ = max key positions visible to one query; State = decode-time KV or recurrent state, FP32, both layers, $B{=}1$. Measured: forward-only inference, random embeddings, $B{=}2$, mean of 10 warmed-up runs. Timed implementations are correctness implementations, not efficient sparse/recurrent kernels.}
 \label{tab:task2-partB-cost}
@@ -246,7 +246,7 @@ def frac_range(p):
     return f"{100 * min(fr):.1f}--{100 * max(fr):.1f}"
 
 
-t = HEAD + r"""\begin{table*}[t]
+t = HEAD + r"""\begin{table}[H]
 \centering\small
 \caption{Part C at the case-specific INT4 budget (Qwen2.5-1.5B-Instruct FP16, 180 prompts, greedy). EM = exact match; $\Delta$EM = paired difference vs.\ FP16 with 95\% bootstrap CI ($B{=}2000$ prompt resamples). NLL = mean reference-answer NLL; KL = post-prefill next-token KL from FP16. Evid.\ = fraction of gold evidence tokens kept in FP16. Packed = serialized pre-question cache incl.\ metadata, indices and FP16 residual; \% FP16 = per-prompt range. $e_K, e_V$ = relative reconstruction error. FP16 is correct on all 180 prompts, so conditional accuracy equals EM.}
 \label{tab:task2-partC}
@@ -274,7 +274,7 @@ for p, lab in POL:
           f"{g(['pos=start', 'pos=middle', 'pos=end'])} \\quad| {g(['distr=0', 'distr=2', 'distr=8'])}}} \\\\\n")
 t += r"""\bottomrule
 \end{tabular}}
-\end{table*}
+\end{table}
 """
 (OUT / "task2_partC_table.tex").write_text(t)
 
@@ -286,7 +286,7 @@ def m(p, k):
     return st.mean(float(r[k]) for r in raw[p])
 
 
-t = HEAD + r"""\begin{table}[t]
+t = HEAD + r"""\begin{table}[H]
 \centering\small
 \caption{Part C systems cost. Top: per-prompt means over 180 prompts (s; peak allocated MiB). Context prefill is shared by all policies (measured once). Bottom: packed-cache micro-benchmark on random caches at Qwen2.5-1.5B shapes (10 CUDA-synchronized runs after 3 warm-ups; ms). Decode step = one step with an FP16 cache vs.\ the same step after unpacking the INT4 cache.}
 \label{tab:task2-partC-sys}

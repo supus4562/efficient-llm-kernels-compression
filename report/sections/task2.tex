@@ -1,7 +1,7 @@
 % Task 2: Attention and Context Memory.
 % Prose is dictated by Sufyan; Claude only transcribes it. \todo{} marks where his text goes.
-% Figures/tables: scripts/make_task2_assets.py (all_results.json) and runs/task2_results/part_a_extras.json,
-% dgla_gate1_diagnostic.json. Target length about 2 1/3 pages; required evidence stays in the main text.
+% Floats use [H] so each one stays inside its own subsection. Only required evidence is in the main text;
+% extra material (DGLA table) is in the appendix (sections/appendix_task2.tex).
 \providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \section{Task 2: Attention and Context Memory}
@@ -22,7 +22,7 @@ We tested these three ideas under the following conditions: batch of 2, 4 transf
 
 Just to be sure that the attention is truly causal, we injected noise at later stages and reran. If outputs were similar, that means the future isn't leaking in. For faithfulness, we first do a few warm-up runs and discard them before timing on these experiments so GPU startup and cold caches don't mess with the data.
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/task2_partA_operators.pdf}
   \caption{\todo{Part A caption: (a) output and dQ error vs dense FP32, (b) FP16 forward and forward+backward latency, (c) peak allocated memory.}}
@@ -36,7 +36,7 @@ Just to be sure that the attention is truly causal, we injected noise at later s
 
 \todo{Setup: MQAR, models, training protocol, regimes, chance baselines.}
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/task2_partB_curves_heatmap.pdf}
   \caption{\todo{Part B caption: (a) learning curves for all 14 configs, (b) mixed-regime accuracy by distance bin, each model at its trained K; red lines at W=64 and the 126-token limit.}}
@@ -54,9 +54,7 @@ Just to be sure that the attention is truly causal, we injected noise at later s
 \subsection{DGLA Intervention}
 \label{sec:task2-dgla}
 
-\todo{Intervention: motivation, prediction stated in advance, parameter/state match, result vs linear attention, gate-fixed-at-1 control (98.3--99.9\%, equivalence 3.6e-7), uncertainty.}
-
-\input{figures/task2_dgla_table.tex}
+\todo{Intervention: motivation, prediction stated in advance, parameter/state match, result vs linear attention, gate-fixed-at-1 control, uncertainty. Full numbers: Appendix Table~\ref{tab:task2-dgla}.}
 
 \subsection{Part C: INT4 Policy}
 \label{sec:task2-c}
@@ -67,18 +65,16 @@ Just to be sure that the attention is truly causal, we injected noise at later s
 
 \todo{Part C quality results: eviction vs quantization vs hybrid, key grouping, NLL/KL/evidence beyond EM.}
 
-\begin{figure}[t]
+\subsection{Part C: Systems Timings}
+\label{sec:task2-c-sys}
+
+\input{figures/task2_partC_systems_table.tex}
+
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/task2_partC_selection_masks.pdf}
   \caption{\todo{Selection-mask caption: FP16-kept positions per policy, gold evidence span in red, outcome on the right.}}
   \label{fig:task2-partC-masks}
 \end{figure}
 
-\subsection{Part C: Systems Timings}
-\label{sec:task2-c-sys}
-
-\input{figures/task2_partC_systems_table.tex}
-
 \todo{Part C systems: prefill, scoring, decode, packed vs allocated memory, pack/unpack overhead; hardware, warm-ups, synchronization, repetitions.}
-
-\clearpage

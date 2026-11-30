@@ -1,6 +1,6 @@
 % Merged from the Part A latency sweep (runs/task2_results/all_results.json) and the extras run
 % (runs/task2_results/part_a_extras.json, commit 6946e74; A10G, torch 2.15.0).
-\begin{table}[t]
+\begin{table}[H]
 \centering\small
 \caption{Part A at $L{=}8192$ ($B{=}2,H{=}4,d_h{=}64$, A10G). Latency: mean of 10 warmed-up, synchronized runs; Fwd = forward only, F+B = forward+backward. Memory: peak allocated / peak reserved MiB, measured separately for forward without autograd, forward with autograd, and forward+backward. Gradient error: max $|\cdot|$ vs.\ dense FP32 for $dQ / dK / dV$. Tiled uses $128{\times}128$ tiles with autograd backward. SDPA backend dispatched: MemEff in FP32 (supported: MemEff, Math), cuDNN in FP16 (supported: cuDNN, Flash, MemEff, Math). Figure~\ref{fig:task2-partA}c plots the peak allocated during the forward loop of the latency sweep.}
 \label{tab:task2-partA-merged}

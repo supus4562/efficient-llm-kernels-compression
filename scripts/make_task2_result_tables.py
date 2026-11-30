@@ -39,7 +39,7 @@ rows = [
     ("dilated_k4_mixed", "Local/dilated", "mixed", 4), ("dilated_k16_mixed", "Local/dilated", "mixed", 16),
     ("dgla_k16_mixed", "DGLA", "mixed", 16),
 ]
-t = HEAD + r"""\begin{table}[t]
+t = HEAD + r"""\begin{table}[H]
 \centering\small
 \caption{Part B final-test accuracy (\%) by mechanism, number of pairs $K$ and regime (near: source--query distance $<64$; far: $\geq128$; mixed: all distances), mean $\pm$ sd over seeds 6304--6306, 1,024 test sequences per (K, regime). Chance: $1/64{=}1.6\%$ over the label space, $1/K$ over the values present. The last row takes the trained dense $K{=}16$ model and imposes the $W{=}64$ mask at test time only.}
 \label{tab:task2-partB-acc}
@@ -84,7 +84,7 @@ def row(name, runs, params):
 
 
 eq = G["equivalence_check"]["fp32"]["max_abs_diff_forward"]
-t = HEAD + r"""\begin{table}[t]
+t = HEAD + r"""\begin{table}[H]
 \centering\small
 \caption{DGLA intervention at $K{=}16$, mixed regime: final-test accuracy (\%), mean $\pm$ sd over seeds 6304--6306, and final training loss (mean). Chance: $1/K{=}6.25\%$, label space $1.6\%$. The gate-fixed-at-1 control sets every decay gate $\gamma_t{=}1$ in the DGLA code and trains it the same way; its forward output matches linear attention within """ + f"{eq:.1e}" + r""" (FP32, max abs). Trainable parameters in the two DGLA rows differ by the gate projection (1,032).}
 \label{tab:task2-dgla}
