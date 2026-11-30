@@ -1,0 +1,220 @@
+{
+  "selection_rule": "(fixed before looking at any particular example, applied in manifest order over the 2,000 IDs):\nfor each comparison (A vs B) below, take the FIRST manifest position where the FP16 baseline picks the gold ending\nunder acc_norm and A and B pick different endings with exactly one of them correct. A final \"unexpected change\"\ncase takes the first position where FP16 is wrong and P2 Wanda 50% is right. Only conditions evaluated on all\n2,000 IDs are used.",
+  "cases": [
+    {
+      "manifest_order": 0,
+      "source_row_index": 1,
+      "comparison": "Wanda vs.\\ magnitude, 50\\%",
+      "context": "Clean and jerk: A lady walks to a barbell. She bends down and grabs the pole. the lady",
+      "endings": [
+        "swings and lands in her arms.",
+        "pulls the barbell forward.",
+        "pulls a rope attached to the barbell.",
+        "stands and lifts the weight over her head."
+      ],
+      "gold": 3,
+      "scores": {
+        "baseline_fp16": {
+          "cand_logprob_per_char": [
+            -0.985453,
+            -0.504808,
+            -0.470017,
+            -0.349702
+          ],
+          "pred_norm": 3,
+          "correct_norm": 1
+        },
+        "P2_wanda_s50": {
+          "cand_logprob_per_char": [
+            -0.847522,
+            -0.427584,
+            -0.40815,
+            -0.491443
+          ],
+          "pred_norm": 2,
+          "correct_norm": 0
+        },
+        "P1_magnitude_s50": {
+          "cand_logprob_per_char": [
+            -1.072198,
+            -0.986779,
+            -0.806588,
+            -0.775298
+          ],
+          "pred_norm": 3,
+          "correct_norm": 1
+        }
+      }
+    },
+    {
+      "manifest_order": 10,
+      "source_row_index": 55,
+      "comparison": "Unstructured vs.\\ 2:4, 50\\%",
+      "context": "Running a marathon: A camera pans away from a road and shows a person's feet moving around. several shots",
+      "endings": [
+        "are shown of people riding up a mountain on skis while being pulled down by a rope.",
+        "are shown of people tying their shoes, hitting a button, and checking a watch.",
+        "are shown of people wake boarding.",
+        "are then shown of people riding on snowboards over mountains."
+      ],
+      "gold": 1,
+      "scores": {
+        "baseline_fp16": {
+          "cand_logprob_per_char": [
+            -0.583208,
+            -0.473558,
+            -0.704044,
+            -0.609119
+          ],
+          "pred_norm": 1,
+          "correct_norm": 1
+        },
+        "P2_wanda_s50": {
+          "cand_logprob_per_char": [
+            -0.573419,
+            -0.507212,
+            -0.816176,
+            -0.585553
+          ],
+          "pred_norm": 1,
+          "correct_norm": 1
+        },
+        "P_structured_2_4": {
+          "cand_logprob_per_char": [
+            -0.781627,
+            -0.745593,
+            -1.160846,
+            -0.740779
+          ],
+          "pred_norm": 3,
+          "correct_norm": 0
+        }
+      }
+    },
+    {
+      "manifest_order": 6,
+      "source_row_index": 23,
+      "comparison": "AWQ vs.\\ uniform PTQ, INT4",
+      "context": "Having an ice cream: The family enjoys eating the desert together. The people in the restaurant laugh at the man and he wonders what they are doing. the man",
+      "endings": [
+        "goes to the bathroom and isn't able to get very far.",
+        "puts the glass aside and a fourth person walks in and walks away.",
+        "plays the bagpipe and smiles and laughs as he enjoys the hospitality.",
+        "gets up and walks away to the other room."
+      ],
+      "gold": 3,
+      "scores": {
+        "baseline_fp16": {
+          "cand_logprob_per_char": [
+            -0.600661,
+            -0.804327,
+            -0.717844,
+            -0.527058
+          ],
+          "pred_norm": 3,
+          "correct_norm": 1
+        },
+        "Q2_awq_int4": {
+          "cand_logprob_per_char": [
+            -0.612079,
+            -0.821154,
+            -0.720562,
+            -0.554878
+          ],
+          "pred_norm": 3,
+          "correct_norm": 1
+        },
+        "Q1_uniform_int4": {
+          "cand_logprob_per_char": [
+            -0.588041,
+            -0.825481,
+            -0.755435,
+            -0.616616
+          ],
+          "pred_norm": 0,
+          "correct_norm": 0
+        }
+      }
+    },
+    {
+      "manifest_order": 18,
+      "source_row_index": 93,
+      "comparison": "Mixed vs.\\ uniform AWQ, INT3 budget",
+      "context": "Sharpening knives: A woman wearing a tan apron is holding a knife and talking. She then shows an appliance on the table and tilts it upwards. she",
+      "endings": [
+        "turns a dial on the appliance and sets it back down.",
+        "continues sliding the blade over the appliance.",
+        "takes a quarter of an inch of the device and holds it against a piece of cake.",
+        "removes a lemon from a jar and places it into a pot."
+      ],
+      "gold": 0,
+      "scores": {
+        "baseline_fp16": {
+          "cand_logprob_per_char": [
+            -0.479567,
+            -0.532247,
+            -0.679487,
+            -0.594651
+          ],
+          "pred_norm": 0,
+          "correct_norm": 1
+        },
+        "Q3_mixed_match_int3": {
+          "cand_logprob_per_char": [
+            -0.659255,
+            -0.624335,
+            -0.704728,
+            -0.668269
+          ],
+          "pred_norm": 1,
+          "correct_norm": 0
+        },
+        "Q2_awq_int3": {
+          "cand_logprob_per_char": [
+            -0.628606,
+            -0.670213,
+            -0.687901,
+            -0.640024
+          ],
+          "pred_norm": 0,
+          "correct_norm": 1
+        }
+      }
+    },
+    {
+      "manifest_order": 15,
+      "source_row_index": 86,
+      "comparison": "Unexpected: FP16 wrong, P2 Wanda 50\\% right",
+      "context": "Removing ice from car: The man cleans the snow under his windshield wipers. We see the building behind the car. We do a 360 spin to see the parking lot. the man",
+      "endings": [
+        "finishes and turns off the wipers.",
+        "opens the doors on his car and gets in.",
+        "finishes and slides out of the car.",
+        "puts up the camera."
+      ],
+      "gold": 1,
+      "scores": {
+        "baseline_fp16": {
+          "cand_logprob_per_char": [
+            -0.463235,
+            -0.510016,
+            -0.538839,
+            -1.228618
+          ],
+          "pred_norm": 0,
+          "correct_norm": 0
+        },
+        "P2_wanda_s50": {
+          "cand_logprob_per_char": [
+            -0.643842,
+            -0.55649,
+            -0.619196,
+            -0.830181
+          ],
+          "pred_norm": 1,
+          "correct_norm": 1
+        }
+      }
+    }
+  ]
+}
