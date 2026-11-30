@@ -6,7 +6,7 @@ Compression can reduce LLM weight storage, but may hurt quality or fail to accel
 \subsection{Methods}
 \paragraph{P1, P2, 2:4, and P3.}
 P1 prunes weights by row-wise magnitude, whereas P2 uses the activation-aware Wanda score \citep{sun2024wanda}. The 2:4 diagnostic retains the two highest-ranked weights in each group of four contiguous input-channel weights. P3 uses Wanda rankings and allocates projection-wise sparsity according to calibration error, with each projection constrained to 10--85\% sparsity.
-\todo{WRITE: the P3 allocation rule $s_\ell = s - \alpha z_\ell + \lambda$ ($z_\ell$ = z-scored log sensitivity), clamping to [0.10, 0.85], the allocation unit (one projection), and exact rescaling/rounding to the target count of zeroed weights.}
+We treat each projection as a unit, so q, k, v, o, gate, up, and down proj each receive their own sparsity. The allocation rule $s_\ell = s - \alpha z_\ell + \lambda$ ($z_\ell$ is z-scored log sensitivity), clamped to $[0.10, 0.85]$. $\alpha$ is taken as 0 at 50\% and 0.05 at 75\%
 
 
 \paragraph{Q1, Q2, and Q3.}
