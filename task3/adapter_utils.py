@@ -63,7 +63,9 @@ class LoRALinear(nn.Module):
         if self.merged:
             return
         delta_w = (self.lora_B @ self.lora_A) * self.scaling
-        self.base_linear.weight.data += delta_w.to(self.base_linear.weight.dtype)
+        w = self.base_linear.weight.data
+        # Add in FP32 and round once to the storage dtype (avoids a second FP16 rounding of the sum).
+        w.copy_((w.float() + delta_w.to(w.device)).to(w.dtype))
         self.merged = True
 
     def unmerge(self) -> None:
@@ -71,7 +73,8 @@ class LoRALinear(nn.Module):
         if not self.merged:
             return
         delta_w = (self.lora_B @ self.lora_A) * self.scaling
-        self.base_linear.weight.data -= delta_w.to(self.base_linear.weight.dtype)
+        w = self.base_linear.weight.data
+        w.copy_((w.float() - delta_w.to(w.device)).to(w.dtype))
         self.merged = False
 
 

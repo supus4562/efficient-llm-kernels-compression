@@ -149,7 +149,33 @@ def _run_case_studies_in_container() -> dict:
     return {"status": "success", "path": str(save_path)}
 
 
+def _run_step6_rerun_in_container(smoke_test: bool = False) -> dict:
+    """Step 6 rerun: paired reps, counterbalanced order, adjacent target-only, peak memory, unmerged timing."""
+    import sys
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.path.insert(0, "/root/ATML-PA4")
+    from task3.config import Task3Paths
+    from task3.step6_rerun import run_step6_rerun
+
+    paths = Task3Paths(
+        checkpoint_dir=Path("/root/volume/checkpoints/task3"),
+        results_dir=Path("/root/volume/results/task3"),
+    )
+    save_path = run_step6_rerun(paths, modal_volume=volume, smoke_test=smoke_test)
+    volume.commit()
+    return {"status": "success", "path": str(save_path)}
+
+
 if app is not None:
+
+    @app.function(
+        image=image,
+        volumes=VOLUME_MOUNTS,
+        gpu="A10G",
+        timeout=4 * 3600,
+    )
+    def run_step6_rerun_a10g(smoke_test: bool = False):
+        return _run_step6_rerun_in_container(smoke_test=smoke_test)
 
     @app.function(
         image=image,
@@ -242,6 +268,24 @@ def main(
         print(run_case_studies_a10g.remote())
         os.system(f"{modal_cmd} volume get atml-pa4-volume checkpoints/task3/case_study_traces.json "
                   f"{local_results_dir / 'case_study_traces.json'} --force 2>/dev/null || true")
+        return
+
+    if action == "step6-rerun":
+        name = "step6_rerun_smoke.json" if smoke_test else "step6_rerun_results.json"
+        print(f"\n[Modal Cloud] Launching Step 6 rerun on NVIDIA A10G (smoke={smoke_test})...")
+        if spawn:
+            call = run_step6_rerun_a10g.spawn(smoke_test=smoke_test)
+            print(f"[Modal Cloud] Spawned call {call.object_id}; fetch with `--action download-step6-rerun`.")
+            return
+        print(run_step6_rerun_a10g.remote(smoke_test=smoke_test))
+        os.system(f"{modal_cmd} volume get atml-pa4-volume checkpoints/task3/{name} "
+                  f"{local_results_dir / name} --force 2>/dev/null || true")
+        return
+
+    if action == "download-step6-rerun":
+        for name in ["step6_rerun_results.json", "step6_rerun_smoke.json"]:
+            os.system(f"{modal_cmd} volume get atml-pa4-volume checkpoints/task3/{name} "
+                      f"{local_results_dir / name} --force 2>/dev/null || true")
         return
 
     gpu_upper = gpu.upper()

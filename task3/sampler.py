@@ -235,9 +235,16 @@ def run_speculative_generation(
 
     t_start = time.perf_counter()
 
+    # Prefill is timed separately (synchronized) so it can be reported apart from the decode rounds.
     with torch.no_grad():
         target_out = target_model(input_ids, past_key_values=target_cache, use_cache=True)
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+        t_prefill_target = time.perf_counter() - t_start
         draft_out = draft_model(input_ids, past_key_values=draft_cache, use_cache=True)
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+        t_prefill_draft = time.perf_counter() - t_start - t_prefill_target
 
     target_next_logits = target_out.logits[:, -1, :]
     draft_next_logits = draft_out.logits[:, -1, :]
@@ -484,6 +491,13 @@ def run_speculative_generation(
             "tau_verify_ms": tau_verify_total * 1000.0,
             "tau_sample_ms": tau_sample_total * 1000.0,
             "tau_rollback_ms": tau_rollback_total * 1000.0,
+            "prefill_target_ms": t_prefill_target * 1000.0,
+            "prefill_draft_ms": t_prefill_draft * 1000.0,
+            # Wall time not covered by prefill or the four synchronized round phases
+            # (loop control, EOS checks, Python bookkeeping between timers).
+            "host_overhead_ms": (total_time - t_prefill_target - t_prefill_draft - tau_draft_total
+                                 - tau_verify_total - tau_sample_total - tau_rollback_total) * 1000.0,
+            "total_ms": total_time * 1000.0,
         },
         "positional_stats": {
             "proposals": positional_proposals,
