@@ -7,12 +7,16 @@
 \section{Task 2: Attention and Context Memory}
 \label{sec:task2}
 
-\todo{Task 2 intro: the three levels studied (exact attention, architectural access, KV memory).}
+In this experiment, we target the same area as the previous experiment, albeit from a very different dimension now. When an LLM runs, it generates and stores attention and as the context grows, the memory requirement for this grows as well. This makes inference not only slower, but harder to democratize as well.
 
 \subsection{Part A: Error, Latency, and Memory}
 \label{sec:task2-a}
 
-\todo{Setup: dense, tiled online-softmax, SDPA; B=2, H=4, d=64; L 256--8192; FP16/FP32; causality check; 5 warm-up + 10 timed synchronized runs.}
+So, we analyze attention. In this, we take 3 methods of looking at it. Dense Attention: a naive LxL grid implementation. It is simple, but memory intensive. Tiled: gives the same answer as Dense method but by exploiting the shared memory of the GPU by tiling the matrices, essentially computing partial dot products from the K and Q values in the shared memory. It cuts the memory requirement by half. SDPA: Pytorch's builtin implementation of attention \todo{cite transformer paper}, which uses polished and optimized GPU code. It is usually the fastest.
+
+We tested these three ideas under the following conditions: batch of 2, 4 transformers head, head\_size=64, and input lengths 256 to 8192 in FP16 and FP32. We take the dense FP32 to be the baseline to compare the gains against.
+
+Just to be sure that the attention is truly causal, we injected noise at later stages and reran. If outputs were similar, that means the future isn't leaking in. For faithfulness, we first do a few warm-up runs and discard them before timing on these experiments so GPU startup and cold caches don't mess with the data.
 
 \begin{figure}[t]
   \centering
