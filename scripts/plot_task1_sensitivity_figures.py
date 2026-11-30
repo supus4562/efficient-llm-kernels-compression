@@ -104,7 +104,7 @@ def p3_figure(res, ps, sel):
     a.set_ylabel("Dev-split NLL (32×512 C4, log)")
     a.set_title("(c) Allocation design chosen on dev split", loc="left")
     a.grid(True, alpha=0.3)
-    a.legend(loc="center right", fontsize=8)
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=8, frameon=False)
     a.annotate("α = 0 ⇒ uniform 50%\n(identical to P2 50%)", xy=(0, sel["s50"]["selected"]["dev_nll"]),
                xytext=(0.03, 4.6), fontsize=8.5, arrowprops=dict(arrowstyle="->"))
 
