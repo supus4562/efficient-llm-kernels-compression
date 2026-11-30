@@ -32,7 +32,7 @@ As we can see in the table, SDPA is the fastest with the smallest memory footpri
 \subsection{Part B: Learning and Distance}
 \label{sec:task2-b}
 
-So in this, we also look how context, how attention scales with more context. So we test it on MQAR benchmark in which we first expose our model to key value pairs and then hide the values, and given the key the model has to predict the value. May or mean that the in the test the key was closer to the value, and far means that the key was farther away from the value. This is important because it helps us distinguish between this helps us distinguish the limit at which the attention starts failing.
+So in this, we also look how context, how attention scales with more context. So we test it on MQAR benchmark in which we first expose our model to key value pairs and then hide the values, and given the key the model has to predict the value. Near and far mean that the in the test the key was closer to the value, and far means that the key was farther away from the value. This is important because it helps us distinguish between this helps us distinguish the limit at which the attention starts failing.
 
 \todo{Part B learning curves and results paragraphs.}
 
@@ -43,7 +43,7 @@ So in this, we also look how context, how attention scales with more context. So
   \label{fig:task2-partB}
 \end{figure}
 
-\input{figures/task2_partB_acc_table.tex}
+% \todo{The near/far/mixed accuracy table is in the appendix (Table~\ref{tab:task2-partB-acc}, Section~\ref{sec:app-task2-partB-acc}).}
 
 \todo{Part B results: dense gate, 126-token access limit, train-vs-test mask control, models that failed to learn.}
 

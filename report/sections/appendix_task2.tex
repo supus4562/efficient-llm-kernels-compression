@@ -4,6 +4,11 @@
 
 Latency is the mean of 10 warmed-up, synchronized runs. Memory is measured separately for forward without autograd, forward with autograd, and forward+backward; Figure~\ref{fig:task2-partA}c plots the peak allocated during the forward loop of the latency sweep. Tiled uses $128{\times}128$ tiles with autograd backward. SDPA backend dispatched: MemEff in FP32 (supported: MemEff, Math), cuDNN in FP16 (supported: cuDNN, Flash, MemEff, Math). Tile sweep (FP16, $L{=}2048$, fwd): 32: 700 ms, 64: 181 ms, 128: 48 ms, 256: 14 ms (max err 2.0e-03 for all). Extreme scores $[-11206, 10417]$: unshifted $\exp$ overflows; online softmax stays finite. All-masked query row ($L{=}64$): SDPA with \texttt{attn\_mask} returns zeros with finite gradients; explicit dense softmax returns NaN; the repository's tiled kernel returns the uniform mean of the masked $V$ rows (finite but incorrect).
 
+\subsection{Task 2: Part B Accuracy}
+\label{sec:app-task2-partB-acc}
+
+\input{figures/task2_partB_acc_table.tex}
+
 \subsection{Task 2: DGLA Intervention}
 \label{sec:app-task2-dgla}
 
