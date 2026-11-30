@@ -1,0 +1,204 @@
+{
+  "note": "Measured with real sparse/low-bit kernels; separate from all_results.json (dense FP16 execution). INT4 rows use BF16 activations because torchao's tinygemm INT4 kernel requires BF16; compare them with dense_bf16. 2:4 rows use FP16; compare with dense_fp16. Latency protocol identical to task1/evaluate.benchmark_model_latency_and_vram (2 warmups, 5 reps, batch 1, eager HF). check_* fields compare WikiText NLL on the first ~8k tokens with the same condition executed densely.",
+  "gpu": "NVIDIA A10",
+  "torch_version": "2.6.0+cu124",
+  "calibration_stats": "/root/volume/checkpoints/task1/calibration_stats_full.pt",
+  "conditions": {
+    "dense_fp16": {
+      "measured_kernel_label": "dense FP16 (no compression)",
+      "measured_kernel_resident_bytes_after_load": 3087429120,
+      "measured_kernel_prefill_512_s": 0.03529592679999958,
+      "measured_kernel_prefill_2048_s": 0.13845284820000003,
+      "measured_kernel_decode_64_s": 1.1196532618000006,
+      "measured_kernel_peak_vram_mb": 3608.04248046875,
+      "measured_kernel_timing_repetitions": 5,
+      "measured_kernel_linear_microbench_ms": {
+        "down_proj": {
+          "m1_ms": 0.06658016204833984,
+          "m16_ms": 0.06360896110534668,
+          "m2048_ms": 0.8925059509277343
+        },
+        "gate_proj": {
+          "m1_ms": 0.060846080780029295,
+          "m16_ms": 0.06977536201477051,
+          "m2048_ms": 0.8371405029296874
+        }
+      },
+      "check_wikitext_nll_first_tokens": 2.949515625,
+      "check_scored_tokens": 8000
+    },
+    "P_structured_2_4_dense_reference": {
+      "measured_kernel_label": "2:4 mask executed dense FP16 (reference)",
+      "measured_kernel_resident_bytes_after_load": 3095948800,
+      "measured_kernel_prefill_512_s": 0.034445316600000095,
+      "measured_kernel_prefill_2048_s": 0.13600184519999914,
+      "measured_kernel_decode_64_s": 1.1059582039999996,
+      "measured_kernel_peak_vram_mb": 3608.04248046875,
+      "measured_kernel_timing_repetitions": 5,
+      "measured_kernel_linear_microbench_ms": {
+        "down_proj": {
+          "m1_ms": 0.06654975891113281,
+          "m16_ms": 0.06356991767883301,
+          "m2048_ms": 0.8646144104003907
+        },
+        "gate_proj": {
+          "m1_ms": 0.06071296215057373,
+          "m16_ms": 0.06959104061126709,
+          "m2048_ms": 0.8209817504882813
+        }
+      },
+      "check_wikitext_nll_first_tokens": 4.451453125,
+      "check_scored_tokens": 8000
+    },
+    "P_structured_2_4_sparse_kernel": {
+      "measured_kernel_label": "2:4 semi-structured sparse FP16 kernel (cusparselt)",
+      "measured_kernel_resident_bytes_after_load": 1950395904,
+      "measured_kernel_prefill_512_s": 0.14816317080000233,
+      "measured_kernel_prefill_2048_s": 0.3417432452000028,
+      "measured_kernel_decode_64_s": 9.4996034676,
+      "measured_kernel_peak_vram_mb": 2516.26123046875,
+      "measured_kernel_timing_repetitions": 5,
+      "measured_kernel_linear_microbench_ms": {
+        "down_proj": {
+          "m1_ms": 0.671270751953125,
+          "m16_ms": 0.6186700820922851,
+          "m2048_ms": 0.6871552276611328
+        },
+        "gate_proj": {
+          "m1_ms": 0.6702182769775391,
+          "m16_ms": 0.618678092956543,
+          "m2048_ms": 1.1440128326416015
+        }
+      },
+      "check_wikitext_nll_first_tokens": 4.4523359375,
+      "check_scored_tokens": 8000,
+      "check_nll_minus_reference": 0.0008828125000004405,
+      "measured_kernel_backend": "cusparselt",
+      "sparse_roundtrip_exact": true
+    },
+    "dense_bf16": {
+      "measured_kernel_label": "dense BF16 (no compression)",
+      "measured_kernel_resident_bytes_after_load": 3112070656,
+      "measured_kernel_prefill_512_s": 0.03552672919999793,
+      "measured_kernel_prefill_2048_s": 0.12834737800000084,
+      "measured_kernel_decode_64_s": 1.1186493276000022,
+      "measured_kernel_peak_vram_mb": 3623.41748046875,
+      "measured_kernel_timing_repetitions": 5,
+      "measured_kernel_linear_microbench_ms": {
+        "down_proj": {
+          "m1_ms": 0.0664576005935669,
+          "m16_ms": 0.06347519874572755,
+          "m2048_ms": 0.7447334289550781
+        },
+        "gate_proj": {
+          "m1_ms": 0.062187519073486325,
+          "m16_ms": 0.07076863765716553,
+          "m2048_ms": 0.7848857879638672
+        }
+      },
+      "check_wikitext_nll_first_tokens": 2.94675,
+      "check_scored_tokens": 8000
+    },
+    "Q1_uniform_int4_dense_reference": {
+      "measured_kernel_label": "Q1_uniform_int4 fake-quant executed dense BF16 (reference)",
+      "measured_kernel_resident_bytes_after_load": 3111972352,
+      "measured_kernel_prefill_512_s": 0.035214415199988025,
+      "measured_kernel_prefill_2048_s": 0.1291711829999997,
+      "measured_kernel_decode_64_s": 1.0887708543999963,
+      "measured_kernel_peak_vram_mb": 3623.32373046875,
+      "measured_kernel_timing_repetitions": 5,
+      "measured_kernel_linear_microbench_ms": {
+        "down_proj": {
+          "m1_ms": 0.06662144184112549,
+          "m16_ms": 0.06360288143157959,
+          "m2048_ms": 0.7493414306640624
+        },
+        "gate_proj": {
+          "m1_ms": 0.06205440044403076,
+          "m16_ms": 0.07080959796905517,
+          "m2048_ms": 0.784117431640625
+        }
+      },
+      "check_wikitext_nll_first_tokens": 3.12415625,
+      "check_scored_tokens": 8000
+    },
+    "Q1_uniform_int4_int4_kernel": {
+      "measured_kernel_label": "Q1_uniform_int4 torchao INT4 weight-only kernel (tinygemm, g128)",
+      "measured_kernel_resident_bytes_after_load": 1382641152,
+      "measured_kernel_prefill_512_s": 0.17710081839999817,
+      "measured_kernel_prefill_2048_s": 0.7132385097999986,
+      "measured_kernel_decode_64_s": 1.8437614637999957,
+      "measured_kernel_peak_vram_mb": 1974.60498046875,
+      "measured_kernel_timing_repetitions": 5,
+      "measured_kernel_linear_microbench_ms": {
+        "down_proj": {
+          "m1_ms": 0.06863903999328613,
+          "m16_ms": 0.06640607833862305,
+          "m2048_ms": 6.28704345703125
+        },
+        "gate_proj": {
+          "m1_ms": 0.06931456089019776,
+          "m16_ms": 0.07318528175354004,
+          "m2048_ms": 6.9277587890625
+        }
+      },
+      "check_wikitext_nll_first_tokens": 3.13415625,
+      "check_scored_tokens": 8000,
+      "check_nll_minus_reference": 0.010000000000000231
+    },
+    "Q2_awq_int4_dense_reference": {
+      "measured_kernel_label": "Q2_awq_int4 fake-quant executed dense BF16 (reference)",
+      "measured_kernel_resident_bytes_after_load": 4061647360,
+      "measured_kernel_prefill_512_s": 0.0380505641999946,
+      "measured_kernel_prefill_2048_s": 0.13863724559999469,
+      "measured_kernel_decode_64_s": 1.2468702989999998,
+      "measured_kernel_peak_vram_mb": 4529.00439453125,
+      "measured_kernel_timing_repetitions": 5,
+      "measured_kernel_linear_microbench_ms": {
+        "down_proj": {
+          "m1_ms": 0.06940671920776367,
+          "m16_ms": 0.06938623905181884,
+          "m2048_ms": 0.9111638641357422
+        },
+        "gate_proj": {
+          "m1_ms": 0.0650547218322754,
+          "m16_ms": 0.07656447887420655,
+          "m2048_ms": 0.8108544158935547
+        }
+      },
+      "check_wikitext_nll_first_tokens": 3.0375,
+      "check_scored_tokens": 8000
+    },
+    "Q2_awq_int4_int4_kernel": {
+      "measured_kernel_label": "Q2_awq_int4 torchao INT4 weight-only kernel (tinygemm, g128)",
+      "measured_kernel_resident_bytes_after_load": 2334183936,
+      "measured_kernel_prefill_512_s": 0.17995351659999984,
+      "measured_kernel_prefill_2048_s": 0.7252732708000054,
+      "measured_kernel_decode_64_s": 1.980067625199996,
+      "measured_kernel_peak_vram_mb": 2882.06689453125,
+      "measured_kernel_timing_repetitions": 5,
+      "measured_kernel_linear_microbench_ms": {
+        "down_proj": {
+          "m1_ms": 0.08254464149475098,
+          "m16_ms": 0.0800767993927002,
+          "m2048_ms": 6.443182373046875
+        },
+        "gate_proj": {
+          "m1_ms": 0.08189888000488281,
+          "m16_ms": 0.0797279977798462,
+          "m2048_ms": 7.017984008789062
+        }
+      },
+      "check_wikitext_nll_first_tokens": 3.0388125,
+      "check_scored_tokens": 8000,
+      "check_nll_minus_reference": 0.0013125000000000497
+    }
+  },
+  "torchao_version": "0.9.0",
+  "not_measured": {
+    "P1/P2/P3 unstructured": "no practical unstructured-sparse GEMM that beats dense at these sparsities",
+    "INT3 (Q1/Q2/Q3)": "no 3-bit GEMM kernel in torch/torchao",
+    "Q3 mixed {2,3,4,8}": "would need per-layer mixed kernels; 2- and 3-bit layers have no kernel",
+    "INT8 g128": "torchao int8 weight-only is per-channel, not group-128, so it would not be the same quantizer"
+  }
+}
