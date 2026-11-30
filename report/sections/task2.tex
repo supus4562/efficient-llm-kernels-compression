@@ -42,6 +42,8 @@ Just to be sure that the attention is truly causal, we injected noise at later s
   \label{fig:task2-partB}
 \end{figure}
 
+\input{figures/task2_partB_acc_table.tex}
+
 \todo{Part B results: dense gate, 126-token access limit, train-vs-test mask control, models that failed to learn.}
 
 \input{figures/task2_partB_cost_table.tex}
@@ -52,6 +54,8 @@ Just to be sure that the attention is truly causal, we injected noise at later s
 \label{sec:task2-dgla}
 
 \todo{Intervention: motivation, prediction stated in advance, parameter/state match, result vs linear attention, gate-fixed-at-1 control (98.3--99.9\%, equivalence 3.6e-7), uncertainty.}
+
+\input{figures/task2_dgla_table.tex}
 
 \subsection{Part C: INT4 Policy}
 \label{sec:task2-c}
@@ -75,3 +79,5 @@ Just to be sure that the attention is truly causal, we injected noise at later s
 \input{figures/task2_partC_systems_table.tex}
 
 \todo{Part C systems: prefill, scoring, decode, packed vs allocated memory, pack/unpack overhead; hardware, warm-ups, synchronization, repetitions.}
+
+\clearpage
