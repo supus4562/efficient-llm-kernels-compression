@@ -4,6 +4,7 @@
 Compression can reduce LLM weight storage, but may hurt quality or fail to accelerate inference. We compare pruning and weight-only quantization on Qwen2.5-1.5B using perplexity, HellaSwag accuracy, packed storage, and measured A10G kernel performance.
 
 \subsection{Methods}
+The eligible weights are 7 projections $\times$ 28 blocks = 196 matrices, 1,310,195,712 weights.
 \paragraph{P1, P2, 2:4, and P3.}
 P1 prunes weights by row-wise magnitude, whereas P2 uses the activation-aware Wanda score \citep{sun2024wanda}. The 2:4 diagnostic retains the two highest-ranked weights in each group of four contiguous input-channel weights. P3 uses Wanda rankings and allocates projection-wise sparsity according to calibration error, with each projection constrained to 10--85\% sparsity.
 We treat each projection as a unit, so q, k, v, o, gate, up, and down proj each receive their own sparsity. The allocation rule $s_\ell = s - \alpha z_\ell + \lambda$ ($z_\ell$ is z-scored log sensitivity), clamped to $[0.10, 0.85]$. $\alpha$ is taken as 0 at 50\% and 0.05 at 75\%
@@ -11,7 +12,7 @@ We treat each projection as a unit, so q, k, v, o, gate, up, and down proj each 
 
 \paragraph{Q1, Q2, and Q3.}
 Q1 applies uniform group-wise asymmetric weight-only post-training quantization (PTQ); Q2 adds calibration-driven channel scaling in the style of AWQ \citep{lin2024awq}. Q3 approximates a calibration-error-minimizing mixed-precision allocation under matched packed-storage budgets, greedily selecting upgrades with the largest error reduction per added byte. Our Q2 implementation is an AWQ-style scale-and-quantize procedure, not the full AWQ inference system.
-\todo{WRITE: Q1 conventions (round-to-nearest, group 128 along input columns, zero-point and packing); Q2 scale grid, inverse scales not folded but stored as FP16 per-channel scales and counted in bytes, rescaling check (max relative output error $\approx 10^{-6}$), and what AWQ parts are not reproduced; Q3 bit set $\{2,3,4,8\}$.}
+Q1 is asymmetric quantization, rounding to the nearest. Q2 follows AWQ. Its grid searches $\alpha$ belonging to $\{0, 0.2, 0.4, 0.6, 0.8, 1.0\}$ per layer, picking the lowest calibration error, then quantize similar to Q1 quantizer. Q3 bits from $\{2,3,4,8\}$ are chosen per projection. It starts everything at 2-bits and greedily upgrades the unit with the largest error drop per added byte until the budget of Q2 INT4 and INT3 is matched. (see Appendix~\ref{app:task1-quantizer})
 
 \begin{figure}[t]
 \centering
@@ -132,8 +133,8 @@ Q3 $-$ Q2, INT3 budget & +0.322 [+0.306, +0.339] & +0.267 [+0.247, +0.288] & -4.
 \subsection{Sensitivity and Allocation}
 
 
-Non-uniform adaptive methods P3 and Q3, as we can see, doesn't allocate importance uniformly. Sparsity finds down\_proj more fragile plausibly because as compared to gate\_proj, for example. \todo{EDIT: the weight-weighted mean P3 75\% sparsity per projection is up 0.719, o 0.737, down 0.739, v 0.751, q 0.764, k 0.787, gate 0.790; up\_proj is the most protected, o and down are about tied behind it, and gate and k are pruned hardest. 8 units sit at the 0.85 cap.} In constranst, INT4 allocates more budget to gate, up, and v matrices, while INT3 gives more importance to k, and v. The reason INT3 and INT4 differ is because both use different probes. INT4 used absolute probe, and INT3 used relative. \todo{EDIT: the budget differs too, so this is a hypothesis. Supporting evidence from the dev sweep (units at 2/3/4/8 bits): at the INT4 budget the absolute probe gives 1/33/148/14 and the relative probe 3/19/91/83; at the INT3 budget relative 14/73/80/29 and absolute 41/94/61/0.}
-\todo{WRITE (RQ1, magnitude vs.\ activation): P1 and P2 pruned sets overlap with Jaccard 0.79/0.82/0.87 at 25/50/75\%; at 50\% overlap is lowest for o\_proj (0.76) and highest for gate (0.89) and up (0.88); see Figure~\ref{fig:task1-mask-overlap}.}
+Non-uniform adaptive methods P3 and Q3, as we can see, doesn't allocate importance uniformly. Sparsity finds down\_proj more fragile plausibly because as compared to gate\_proj, for example. P3 sparsity at 75\%, by projection (lower means more protected) up 0.719, o 0.737, down 0.739, v 0.751, q 0.764, k 0.787, gate 0.790. So up\_proj is the most protected, and gate and k are pruned hardest. (see Appendix~\ref{app:task1-p3-map}) In constranst, INT4 allocates more budget to gate, up, and v matrices, while INT3 gives more importance to k, and v. The reason INT3 and INT4 differ is because both use different probes. INT4 used absolute probe, and INT3 used relative. \todo{EDIT: the budget differs too, so this is a hypothesis. Supporting evidence from the dev sweep (units at 2/3/4/8 bits): at the INT4 budget the absolute probe gives 1/33/148/14 and the relative probe 3/19/91/83; at the INT3 budget relative 14/73/80/29 and absolute 41/94/61/0.}
+Overlap of the pruned sets: 0.79 / 0.82 / 0.87 at 25 / 50 / 75\%. By projection at 50\%: lowest on o\_proj (0.76), highest on gate (0.89) and up (0.88). The two methods agree more as sparsity rises. (see Appendix~\ref{app:task1-jaccard})
 
 \subsection{Resource Accounting}
 \begin{table}[t]
@@ -162,6 +163,7 @@ savings or hardware speedups. To test this directly, we ran real 2:4
 (Table~\ref{tab:task1-kernels}). Peak memory fell from 3{,}608\,MB to
 2{,}516\,MB (2:4) and 1{,}975\,MB (Q1 INT4), but every kernel was slower than dense
 FP16; 2:4 decoding was $\approx$8$\times$ slower. We believe that on a per-token decoding, these kernels aren't faster.
+Calibration took 7 seconds. Numbers are cited in the table. (see Appendix~\ref{app:task1-timing})
 \todo{EDIT: (i) ``These figures are storage estimates only'' sits right after a measured table --- it belongs with the packed-MiB numbers (Table~\ref{tab:task1-all}); (ii) 9.50/1.12 $\approx$ 8.5$\times$; (iii) the INT4 kernels run in BF16, so compare them with dense BF16 (3{,}623\,MB, 0.13\,s, 1.12\,s), not FP16; (iv) Q2 INT4 uses more VRAM than Q1 INT4 because its inverse AWQ scales are not folded and run as a separate multiply; (v) under dense execution every condition has the same 3{,}608\,MB peak and $\approx$0.036\,s 512-token prefill (Table~\ref{tab:task1-appendix-resources}); (vi) report compression times (0.3--0.5\,s P1/P2/P3/Q1, 2.0\,s 2:4, 5.1\,s Q2, 5.3--5.4\,s Q3).}
 
 \subsection{Qualitative Analysis}
