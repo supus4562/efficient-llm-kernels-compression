@@ -74,10 +74,26 @@ for a in ax:
     a.set_xticks(Ls, [str(L) if L in (256, 1024, 8192) else "" for L in Ls])
     a.minorticks_off()
     a.grid(alpha=.3, lw=.4)
-h = [plt.Line2D([], [], color=COL[o], label=o) for o in ("dense", "tiled", "sdpa")]
-h += [plt.Line2D([], [], color="k", ls="-", label="FP16 / fwd / output"),
-      plt.Line2D([], [], color="k", ls="--", marker="o", mfc="none", label="FP32 / fwd+bwd / dQ")]
-fig.legend(handles=h, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(.5, -.2))
+    a.set_xlabel("sequence length L", labelpad=1)
+
+
+# Line style / marker fill mean different things per panel, so each panel gets its own key.
+def key(ls, hollow, label):
+    return plt.Line2D([], [], color="k", ls=ls, marker="o", mfc="none" if hollow else "k", label=label)
+
+
+kw = dict(frameon=True, framealpha=.9, edgecolor="none", fontsize=5.3, handlelength=2.2,
+          borderpad=.25, labelspacing=.2, columnspacing=.8, handletextpad=.4)
+ax[0].legend(handles=[key("-", False, "FP16 output"), key("--", False, "FP32 output"),
+                      key("-", True, "FP16 dQ"), key("--", True, "FP32 dQ")],
+             ncol=2, loc="center", bbox_to_anchor=(.58, .52), **{**kw, "handlelength": 1.8})
+ax[1].legend(handles=[key("-", False, "forward"), key("--", True, "fwd + bwd")], loc="upper left", **kw)
+ax[2].legend(handles=[key("-", False, "FP16"), key("--", True, "FP32")], loc="upper left", **kw)
+h = [plt.Line2D([], [], color="none", label="colour = method:")]
+h += [plt.Line2D([], [], color=COL[o], lw=2, label=l) for o, l in
+     (("dense", "dense (explicit softmax)"), ("tiled", "tiled (online softmax)"), ("sdpa", "PyTorch SDPA"))]
+fig.legend(handles=h, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(.5, -.25),
+           handlelength=1.8, columnspacing=1.2)
 save(fig, "task2_partA_operators")
 
 # ---------------------------------------------------------------- Part A backend table
