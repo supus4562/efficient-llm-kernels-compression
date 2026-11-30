@@ -1,18 +1,73 @@
+% Task 2: Attention and Context Memory.
+% Prose is dictated by Sufyan; Claude only transcribes it. \todo{} marks where his text goes.
+% Figures/tables: scripts/make_task2_assets.py (all_results.json) and runs/task2_results/part_a_extras.json,
+% dgla_gate1_diagnostic.json. Target length about 2 1/3 pages; required evidence stays in the main text.
+\providecommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
 \section{Task 2: Attention and Context Memory}
-\todo{Target approximately 2$\frac{1}{3}$ pages. Report all required evidence here, including the reserved-memory limitation.}
+\label{sec:task2}
+
+\todo{Task 2 intro: the three levels studied (exact attention, architectural access, KV memory).}
 
 \subsection{Part A: Error, Latency, and Memory}
-\todo{Report approximation error, latency, and memory by method and sequence length. Identify attention backends and tile sizes tested, and give the tile-size results. State explicitly that reserved memory was not measured or is missing, as applicable; do not imply allocated memory captures it.}
+\label{sec:task2-a}
+
+\todo{Setup: dense, tiled online-softmax, SDPA; B=2, H=4, d=64; L 256--8192; FP16/FP32; causality check; 5 warm-up + 10 timed synchronized runs.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/task2_partA_operators.pdf}
+  \caption{\todo{Part A caption: (a) output and dQ error vs dense FP32, (b) FP16 forward and forward+backward latency, (c) peak allocated memory.}}
+  \label{fig:task2-partA}
+\end{figure}
+
+\input{figures/task2_partA_table.tex}
+\input{figures/task2_partA_memory_table.tex}
+
+\todo{Part A results: error, latency, allocated vs reserved memory, backends, tile sizes; limitations (Python tiled backward keeps every tile; all-masked row behaviour).}
 
 \subsection{Part B: Learning and Distance}
-\todo{Show learning curves and the distance heatmap in the main text. Define the distance measure, training/evaluation protocol, and uncertainty. State the 126-token access limit and identify which models failed to learn, using the prespecified criterion for failure.}
-\placeholderfigure{Insert Part B learning curves and distance heatmap with captions, labels, and uncertainty where applicable.}
+\label{sec:task2-b}
+
+\todo{Setup: MQAR, models, training protocol, regimes, chance baselines.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/task2_partB_curves_heatmap.pdf}
+  \caption{\todo{Part B caption: (a) learning curves for all 14 configs, (b) mixed-regime accuracy by distance bin, each model at its trained K; red lines at W=64 and the 126-token limit.}}
+  \label{fig:task2-partB}
+\end{figure}
+
+\todo{Part B results: dense gate, 126-token access limit, train-vs-test mask control, models that failed to learn.}
+
+\input{figures/task2_partB_cost_table.tex}
+
+\todo{Part B costs: theoretical vs measured.}
 
 \subsection{DGLA Intervention}
-\todo{Describe the intervention, the comparison, and the evidence for its effect. Include controls and uncertainty; distinguish measured outcomes from proposed explanations.}
+\label{sec:task2-dgla}
+
+\todo{Intervention: motivation, prediction stated in advance, parameter/state match, result vs linear attention, gate-fixed-at-1 control (98.3--99.9\%, equivalence 3.6e-7), uncertainty.}
 
 \subsection{Part C: INT4 Policy}
-\todo{Include the complete INT4 policy table, relevant breakdowns, and uncertainty intervals in the main text. Define each policy and all reported metrics.}
+\label{sec:task2-c}
+
+\todo{Setup: Qwen2.5-1.5B-Instruct, 180 prompts, matched INT4 budget, five policies, C1 validation.}
+
+\input{figures/task2_partC_table.tex}
+
+\todo{Part C quality results: eviction vs quantization vs hybrid, key grouping, NLL/KL/evidence beyond EM.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/task2_partC_selection_masks.pdf}
+  \caption{\todo{Selection-mask caption: FP16-kept positions per policy, gold evidence span in red, outcome on the right.}}
+  \label{fig:task2-partC-masks}
+\end{figure}
 
 \subsection{Part C: Systems Timings}
-\todo{Report end-to-end and component timings, hardware and backend details, warmups, synchronization, repetitions, and uncertainty. Clarify which timings include packing or other preprocessing.}
+\label{sec:task2-c-sys}
+
+\input{figures/task2_partC_systems_table.tex}
+
+\todo{Part C systems: prefill, scoring, decode, packed vs allocated memory, pack/unpack overhead; hardware, warm-ups, synchronization, repetitions.}
