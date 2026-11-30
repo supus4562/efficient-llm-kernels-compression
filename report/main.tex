@@ -1,0 +1,59 @@
+\documentclass{article}
+\usepackage{neurips_2026}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+
+
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+\newcommand{\placeholderfigure}[1]{%
+  \begin{center}
+    \fbox{\parbox[c][1.4in][c]{0.88\linewidth}{\centering\todo{#1}}}
+  \end{center}
+}
+
+\title{\todo{Study title}}
+\author{Hamza Hassan \\ \texttt{29100381@lums.edu.pk}}
+\date{}
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\emergencystretch=3pt
+\todo{In approximately one quarter page, state the motivation and summarize the three tasks. Give exactly one headline quantitative result for Task 1, Task 2, and Task 3; report each value with its metric and comparison. Do not leave these as qualitative claims.}
+
+\begin{center}
+\small
+\url{https://github.com/supus4562/efficient-llm-kernels-compression}
+\end{center}
+\end{abstract}
+
+\section{Introduction}
+\todo{In approximately one quarter page, introduce the targeted costs: model memory, attention/context memory and compute, and serial decoding latency. State the three tasks and the paper's contributions without claiming results not established below.}
+
+\input{sections/setup}
+\input{sections/task1}
+\input{sections/task2}
+\input{sections/task3}
+
+\section{Limitations and Deviations}
+\todo{Target approximately one quarter page. Summarize deviations from the planned protocol, missing measurements, uncertainty limits, and scope of generalization. Explicitly address the single-repetition cost-model estimate and any unavailable reserved-memory measurements.}
+
+\section{Conclusion}
+\todo{Concisely summarize the evidence-backed findings for all three tasks and their practical limitations. Do not introduce new results.}
+
+\input{refs}
+
+\input{sections/appendix}
+
+\clearpage
+\section*{NeurIPS Paper Checklist}
+\todo{Insert and complete the official NeurIPS 2026 checklist after the references and appendix. Answer every item and provide section references or justifications as required.}
+
+\end{document}
