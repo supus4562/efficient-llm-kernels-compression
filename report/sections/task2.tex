@@ -14,7 +14,7 @@ context grows, the memory requirement for this grows as well and so does calcula
 \subsection{Part A: Error, Latency, and Memory}
 \label{sec:task2-a}
 
-So, we analyze attention. In this, we take 3 methods of looking at it. Dense Attention: a naive LxL grid implementation. It is simple, but memory intensive. Tiled: gives the same answer as Dense method but by exploiting the shared memory of the GPU by tiling the matrices, essentially computing partial dot products from the K and Q values in the shared memory. It cuts the memory requirement by half. SDPA: Pytorch's builtin implementation of attention \todo{cite transformer paper}, which uses polished and optimized GPU code. It is usually the fastest.
+We analyze latency, error and memory of three different attention techniques. Dense attention (the naive implementation), Tiling attention, and Pytorch's SDPA
 
 \input{figures/task2_partA_merged_table.tex}
 
