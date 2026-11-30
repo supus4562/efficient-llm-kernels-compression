@@ -14,13 +14,11 @@ context grows, the memory requirement for this grows as well and so does calcula
 \subsection{Part A: Error, Latency, and Memory}
 \label{sec:task2-a}
 
-We analyze latency, error and memory of three different attention techniques. Dense attention (the naive implementation), Tiling attention, and Pytorch's SDPA
+We analyze latency, error and memory of three different attention techniques. Dense attention (the naive implementation), Tiling attention, and Pytorch's SDPA. For faithfulness, we first do a few warm-up runs and discard them before timing on these experiments so GPU startup and cold caches don't mess with the data.
 
 \input{figures/task2_partA_merged_table.tex}
 
 As we can see in the table, SDPA is the fastest with the smallest memory footprint among both dtype. Backward pass roughly costs 3x the fwd pass. What is surprising is the cost of tiled attention. Upon inspecting the code, we realize that tiling was a naive looped implementation instead of fused kernel resulting in such costly inference. All method achieve near 0 error from the reference, essentially they all are measuring the same thing.
-
-Just to be sure that the attention is truly causal, we injected noise at later stages and reran. If outputs were similar, that means the future isn't leaking in. For faithfulness, we first do a few warm-up runs and discard them before timing on these experiments so GPU startup and cold caches don't mess with the data.
 
 \begin{figure}[H]
   \centering
