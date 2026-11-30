@@ -89,6 +89,7 @@ t = HEAD + r"""\begin{table}[t]
 \centering\small
 \caption{Part A at $L{=}8192$ ($B{=}2,H{=}4,d_h{=}64$, A10G, mean of 10 warmed-up runs). Fwd = forward only; F+B = forward+backward. Peak = \texttt{max\_memory\_allocated} during the forward loop (reserved memory was not recorded). Tiled uses $128{\times}128$ tiles with autograd backward.}
 \label{tab:task2-partA}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llrrrl}
 \toprule
 dtype & operator & Fwd (ms) & F+B (ms) & Peak (MiB) & SDPA backend (supported) \\
@@ -106,7 +107,7 @@ for dt in ("fp32", "fp16"):
         t += f"{dt.upper() if op == 'dense' else ''} & {op} & {r['fwd_latency_ms']:,.1f} & {r['fwd_bwd_latency_ms']:,.1f} & {r['peak_vram_mb']:,.0f} & {be} \\\\\n"
     t += r"\midrule" + "\n" if dt == "fp32" else ""
 t += r"""\bottomrule
-\end{tabular}
+\end{tabular}}
 \vspace{2pt}
 
 {\footnotesize Tile sweep (FP16, $L{=}2048$, fwd): """ + ", ".join(
