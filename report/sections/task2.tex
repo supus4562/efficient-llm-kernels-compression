@@ -45,7 +45,9 @@ So in this, we also look how context, how attention scales with more context. So
 
 % \todo{The near/far/mixed accuracy table is in the appendix (Table~\ref{tab:task2-partB-acc}, Section~\ref{sec:app-task2-partB-acc}).}
 
-\todo{Part B results: dense gate, 126-token access limit, train-vs-test mask control, models that failed to learn.}
+So, as we can see from the graph, DGLA and its evolutions failed to learn. So as we can see, DGLA K16 mix, dilated K16 mix, and dilated K4 mix completely failed to minimize their loss alongside window K16 mix. And beyond that, we see that almost every model maintains perfect accuracy by distance except dense K16 plus test W64, window K4 near, window K8 near, window K16 near, all of which have their accuracy vastly decreased at W is equal to 64.
+
+\todo{Part B remaining results paragraphs: window / dense+test mask, linear, local/dilated, takeaway; cost discussion after the cost table.}
 
 \input{figures/task2_partB_cost_table.tex}
 
