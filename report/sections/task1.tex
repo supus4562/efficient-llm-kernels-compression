@@ -23,16 +23,8 @@ Q1 applies uniform group-wise asymmetric weight-only post-training quantization 
 
 Two probes were computed on the calibration split to measure sensitivity and make decision based on splits described in Setup. An absolute probe, and a relative probe. Both measures the difference in the original output ($Y$) vs the changed output ($\hat{Y}$) after damaging one of the matrix. They differ only in how they turn that difference into a score.
 
-\textbf{Absolute probe:} how big the error is in raw units.
-\[
-\text{score} = \|Y - \hat{Y}\|^2 \text{ (averaged over tokens)}
-\]
-
-\textbf{Relative probe:} how big the error is compared with the output itself.
-\[
-\text{score} = \|Y - \hat{Y}\|^2 / \|Y\|^2
-\]
-\todo{EDIT (page budget): the two display equations can go inline.}
+\textbf{Absolute probe:} how big the error is in raw units. $\text{score} = \|Y - \hat{Y}\|^2$ (averaged over tokens).
+\textbf{Relative probe:} how big the error is compared with the output itself. $\text{score} = \|Y - \hat{Y}\|^2 / \|Y\|^2$.
 
 
 \subsection{Selection Protocol}
