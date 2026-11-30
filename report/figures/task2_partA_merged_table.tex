@@ -1,0 +1,26 @@
+% Merged from the Part A latency sweep (runs/task2_results/all_results.json) and the extras run
+% (runs/task2_results/part_a_extras.json, commit 6946e74; A10G, torch 2.15.0).
+\begin{table}[t]
+\centering\small
+\caption{Part A at $L{=}8192$ ($B{=}2,H{=}4,d_h{=}64$, A10G). Latency: mean of 10 warmed-up, synchronized runs; Fwd = forward only, F+B = forward+backward. Memory: peak allocated / peak reserved MiB, measured separately for forward without autograd, forward with autograd, and forward+backward. Gradient error: max $|\cdot|$ vs.\ dense FP32 for $dQ / dK / dV$. Tiled uses $128{\times}128$ tiles with autograd backward. SDPA backend dispatched: MemEff in FP32 (supported: MemEff, Math), cuDNN in FP16 (supported: cuDNN, Flash, MemEff, Math). Figure~\ref{fig:task2-partA}c plots the peak allocated during the forward loop of the latency sweep.}
+\label{tab:task2-partA-merged}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrl}
+\toprule
+ & & \multicolumn{2}{c}{ms} & \multicolumn{3}{c}{peak allocated / reserved (MiB)} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+dtype & operator & Fwd & F+B & fwd, no grad & fwd, grad on & fwd+bwd & $dQ / dK / dV$ error \\
+\midrule
+FP32 & dense & 95.2 & 300.5 & 6281 / 8262 & 8377 / 10358 & 16577 / 18550 & reference \\
+     & tiled & 860.4 & 2,752.7 & 74 / 88 & 3811 / 3824 & 3863 / 3896 & 9.2e-7 / 2.5e-5 / 4.6e-5 \\
+     & SDPA (MemEff) & 10.6 & 37.4 & 64 / 66 & 112 / 114 & 193 / 212 & 1.4e-6 / 2.7e-5 / 4.2e-5 \\
+\midrule
+FP16 & dense & 47.6 & 159.4 & 3176 / 4138 & 4225 / 5202 & 8320 / 13394 & 9.0e-3 / 7.9e-3 / 5.5e-3 \\
+     & tiled & 973.1 & 2,990.4 & 43 / 64 & 4275 / 4292 & 4297 / 4332 & 1.5e-3 / 6.6e-3 / 1.1e-2 \\
+     & SDPA (cuDNN) & 1.4 & 4.9 & 32 / 42 & 56 / 82 & 113 / 138 & 1.1e-3 / 4.1e-3 / 3.7e-3 \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+
+{\footnotesize Tile sweep (FP16, $L{=}2048$, fwd): 32: 700 ms, 64: 181 ms, 128: 48 ms, 256: 14 ms (max err 2.0e-03 for all). Extreme scores $[-11206, 10417]$: unshifted $\exp$ overflows; online softmax stays finite. All-masked query row ($L{=}64$): SDPA with \texttt{attn\_mask} returns zeros with finite gradients; explicit dense softmax returns NaN; the repository's tiled kernel returns the uniform mean of the masked $V$ rows (finite but incorrect).}
+\end{table}

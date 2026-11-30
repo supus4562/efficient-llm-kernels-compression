@@ -16,7 +16,7 @@ context grows, the memory requirement for this grows as well and so does calcula
 
 So, we analyze attention. In this, we take 3 methods of looking at it. Dense Attention: a naive LxL grid implementation. It is simple, but memory intensive. Tiled: gives the same answer as Dense method but by exploiting the shared memory of the GPU by tiling the matrices, essentially computing partial dot products from the K and Q values in the shared memory. It cuts the memory requirement by half. SDPA: Pytorch's builtin implementation of attention \todo{cite transformer paper}, which uses polished and optimized GPU code. It is usually the fastest.
 
-\input{figures/task2_partA_memory_table.tex}
+\input{figures/task2_partA_merged_table.tex}
 
 We tested these three ideas under the following conditions: batch of 2, 4 transformers head, head\_size=64, and input lengths 256 to 8192 in FP16 and FP32. We take the dense FP32 to be the baseline to compare the gains against.
 
@@ -28,8 +28,6 @@ Just to be sure that the attention is truly causal, we injected noise at later s
   \caption{\todo{Part A caption: (a) output and dQ error vs dense FP32, (b) FP16 forward and forward+backward latency, (c) peak allocated memory.}}
   \label{fig:task2-partA}
 \end{figure}
-
-\input{figures/task2_partA_table.tex}
 
 \todo{Part A results: error, latency, allocated vs reserved memory, backends, tile sizes; limitations (Python tiled backward keeps every tile; all-masked row behaviour).}
 
