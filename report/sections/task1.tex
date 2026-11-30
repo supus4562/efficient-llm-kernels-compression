@@ -49,38 +49,38 @@ At 50\% sparsity no reallocation improved on uniform pruning, so P3 selects $\al
 \subsection{Main Results}
 \begin{table}[t]
 \centering\small
-\caption{Task 1: all 18 conditions on Qwen2.5-1.5B. Packed MiB is estimated serialized storage (mask bit + FP16 nonzeros for sparsity; payload + FP16 scale/zero per 128-group, + AWQ channel scales for Q2/Q3; FP16 non-eligible parameters included). WikiText-2 PPL over 50k scored tokens with 95\% bootstrap CIs over windows; $\Delta$ acc\_norm is the paired change vs. FP16 on the same HellaSwag IDs (percentage points, 95\% paired bootstrap CI, $B{=}2000$); $n$ is the number of HellaSwag IDs (512 = first 512 of the 2,000-ID manifest; FP16 acc\_norm on those IDs is 58.4). All conditions execute as dense FP16. \todo{WRITE: say what $^\dagger$ marks (the $n{=}512$ rows) and point to Table~\ref{tab:task1-appendix-quality} for C4 PPL, raw acc and NLL, and Table~\ref{tab:task1-appendix-resources} for bits per weight.}}
+\caption{Task 1: all 18 conditions on Qwen2.5-1.5B. Packed MiB is estimated serialized storage (mask bit + FP16 nonzeros for sparsity; payload + FP16 scale/zero per 128-group, + AWQ channel scales for Q2/Q3; FP16 non-eligible parameters included). WikiText-2 and C4 PPL over 50k scored tokens each with 95\% bootstrap CIs over windows; $\Delta$ acc\_norm is the paired change vs. FP16 on the same HellaSwag IDs (percentage points, 95\% paired bootstrap CI, $B{=}2000$); $n$ is the number of HellaSwag IDs (512 = first 512 of the 2,000-ID manifest; FP16 acc\_norm on those IDs is 58.4). All conditions execute as dense FP16. \todo{WRITE: say what $^\dagger$ marks (the $n{=}512$ rows) and point to Table~\ref{tab:task1-appendix-quality} for raw acc and NLL, and Table~\ref{tab:task1-appendix-resources} for bits per weight.}}
 \label{tab:task1-all}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-Condition & Packed MiB & WikiText-2 PPL [95\% CI] & acc\_norm (\%) & $\Delta$ acc\_norm (pp) [95\% CI] & $n$ \\
+Condition & Packed MiB & WikiText-2 PPL [95\% CI] & C4 PPL [95\% CI] & acc\_norm (\%) & $\Delta$ acc\_norm (pp) [95\% CI] & $n$ \\
 \midrule
-FP16 baseline & 2,944 & 16.11 [15.15, 17.27] & 69.5 & --- & 2,000 \\
+FP16 baseline & 2,944 & 16.11 [15.15, 17.27] & 14.96 [13.70, 16.32] & 69.5 & --- & 2,000 \\
 \midrule
-P1 magnitude 25\%$^\dagger$ & 2,476 & 21.33 [19.94, 23.01] & 58.6 & +0.2 [-2.1, +2.5] & 512 \\
-P1 magnitude 50\% & 1,851 & 127.8 [117.8, 140.1] & 40.1 & -29.4 [-31.7, -27.1] & 2,000 \\
-P1 magnitude 75\%$^\dagger$ & 1,226 & 1,590,764 [1,321,341, 1,887,156] & 28.1 & -30.3 [-35.7, -24.6] & 512 \\
+P1 magnitude 25\%$^\dagger$ & 2,476 & 21.33 [19.94, 23.01] & 17.99 [16.50, 19.58] & 58.6 & +0.2 [-2.1, +2.5] & 512 \\
+P1 magnitude 50\% & 1,851 & 127.8 [117.8, 140.1] & 102.5 [92.70, 113.5] & 40.1 & -29.4 [-31.7, -27.1] & 2,000 \\
+P1 magnitude 75\%$^\dagger$ & 1,226 & 1,590,764 [1,321,341, 1,887,156] & 1,216,535 [941,785, 1,590,919] & 28.1 & -30.3 [-35.7, -24.6] & 512 \\
 \midrule
-P2 Wanda 25\%$^\dagger$ & 2,476 & 16.55 [15.56, 17.74] & 59.4 & +1.0 [-0.6, +2.7] & 512 \\
-P2 Wanda 50\% & 1,851 & 25.50 [23.89, 27.35] & 58.0 & -11.4 [-13.0, -9.8] & 2,000 \\
-P2 Wanda 75\%$^\dagger$ & 1,226 & 66,082 [60,311, 72,342] & 29.7 & -28.7 [-33.6, -23.6] & 512 \\
+P2 Wanda 25\%$^\dagger$ & 2,476 & 16.55 [15.56, 17.74] & 15.39 [14.10, 16.76] & 59.4 & +1.0 [-0.6, +2.7] & 512 \\
+P2 Wanda 50\% & 1,851 & 25.50 [23.89, 27.35] & 21.23 [19.59, 23.04] & 58.0 & -11.4 [-13.0, -9.8] & 2,000 \\
+P2 Wanda 75\%$^\dagger$ & 1,226 & 66,082 [60,311, 72,342] & 53,194 [39,858, 69,836] & 29.7 & -28.7 [-33.6, -23.6] & 512 \\
 \midrule
-Wanda 2:4 (50\%) & 1,851 & 68.00 [62.64, 74.03] & 41.4 & -28.1 [-30.3, -25.9] & 2,000 \\
+Wanda 2:4 (50\%) & 1,851 & 68.00 [62.64, 74.03] & 51.44 [46.60, 56.94] & 41.4 & -28.1 [-30.3, -25.9] & 2,000 \\
 \midrule
-P3 non-uniform 50\% & 1,851 & 25.50 [23.89, 27.35] & 58.0 & -11.4 [-13.0, -9.8] & 2,000 \\
-P3 non-uniform 75\% & 1,226 & 13,330 [12,158, 14,744] & 26.4 & -43.1 [-45.6, -40.5] & 2,000 \\
+P3 non-uniform 50\% & 1,851 & 25.50 [23.89, 27.35] & 21.23 [19.59, 23.04] & 58.0 & -11.4 [-13.0, -9.8] & 2,000 \\
+P3 non-uniform 75\% & 1,226 & 13,330 [12,158, 14,744] & 10,001 [8,809, 11,416] & 26.4 & -43.1 [-45.6, -40.5] & 2,000 \\
 \midrule
-Q1 uniform INT8$^\dagger$ & 1,734 & 16.09 [15.14, 17.25] & 58.4 & +0.0 [-0.8, +0.8] & 512 \\
-Q1 uniform INT4 & 1,109 & 18.89 [17.69, 20.35] & 66.9 & -2.5 [-3.6, -1.5] & 2,000 \\
-Q1 uniform INT3 & 953 & 40.53 [37.81, 43.78] & 56.1 & -13.3 [-15.1, -11.6] & 2,000 \\
+Q1 uniform INT8$^\dagger$ & 1,734 & 16.09 [15.14, 17.25] & 14.97 [13.71, 16.33] & 58.4 & +0.0 [-0.8, +0.8] & 512 \\
+Q1 uniform INT4 & 1,109 & 18.89 [17.69, 20.35] & 16.73 [15.35, 18.23] & 66.9 & -2.5 [-3.6, -1.5] & 2,000 \\
+Q1 uniform INT3 & 953 & 40.53 [37.81, 43.78] & 30.61 [27.96, 33.63] & 56.1 & -13.3 [-15.1, -11.6] & 2,000 \\
 \midrule
-Q2 AWQ INT8$^\dagger$ & 1,735 & 16.12 [15.17, 17.29] & 58.0 & -0.4 [-1.0, +0.0] & 512 \\
-Q2 AWQ INT4 & 1,110 & 17.65 [16.57, 18.97] & 68.4 & -1.1 [-2.0, -0.1] & 2,000 \\
-Q2 AWQ INT3 & 954 & 24.27 [22.79, 26.02] & 61.5 & -7.9 [-9.4, -6.5] & 2,000 \\
+Q2 AWQ INT8$^\dagger$ & 1,735 & 16.12 [15.17, 17.29] & 14.97 [13.71, 16.33] & 58.0 & -0.4 [-1.0, +0.0] & 512 \\
+Q2 AWQ INT4 & 1,110 & 17.65 [16.57, 18.97] & 15.98 [14.68, 17.38] & 68.4 & -1.1 [-2.0, -0.1] & 2,000 \\
+Q2 AWQ INT3 & 954 & 24.27 [22.79, 26.02] & 20.89 [19.21, 22.71] & 61.5 & -7.9 [-9.4, -6.5] & 2,000 \\
 \midrule
-Q3 mixed @ INT4 budget & 1,110 & 18.81 [17.69, 20.18] & 66.3 & -3.1 [-4.2, -1.9] & 2,000 \\
-Q3 mixed @ INT3 budget & 954 & 33.50 [31.25, 36.17] & 57.6 & -11.8 [-13.6, -10.1] & 2,000 \\
+Q3 mixed @ INT4 budget & 1,110 & 18.81 [17.69, 20.18] & 17.00 [15.63, 18.45] & 66.3 & -3.1 [-4.2, -1.9] & 2,000 \\
+Q3 mixed @ INT3 budget & 954 & 33.50 [31.25, 36.17] & 27.27 [25.04, 29.82] & 57.6 & -11.8 [-13.6, -10.1] & 2,000 \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -171,7 +171,7 @@ FP16; 2:4 decoding was $\approx$8$\times$ slower. We believe that on a per-token
 % data/public_locked/hellaswag_val_locked.jsonl.gz. Selection rule: see the script docstring.
 \begin{table}[t]
 \centering\small
-\caption{Two HellaSwag cases (one pruning, one quantization; the other three are in Table~\ref{tab:task1-qualitative-more}) chosen by a fixed rule: for each comparison, the first manifest position (of 2,000) where
+\caption{Three HellaSwag cases (one pruning, one quantization, one unexpected; the other two are in Table~\ref{tab:task1-qualitative-more}) chosen by a fixed rule: for each comparison, the first manifest position (of 2,000) where
 FP16 is correct and the two compared conditions choose different endings with exactly one correct; the last case is
 the first position where FP16 is wrong and P2 Wanda 50\% is right. Scores are acc\_norm scores (log-likelihood per
 character of each ending; higher is better); bold marks each model's choice, $^\star$ the gold ending and
@@ -194,6 +194,12 @@ P1 mag.\ 50\% & -1.072 & -0.987 & -0.807 & \textbf{-0.775} & D \checkmark \\
 FP16 & -0.601 & -0.804 & -0.718 & \textbf{-0.527} & D \checkmark \\
 Q2 AWQ INT4 & -0.612 & -0.821 & -0.721 & \textbf{-0.555} & D \checkmark \\
 Q1 INT4 & \textbf{-0.588} & -0.825 & -0.755 & -0.617 & A \\
+\midrule
+\multicolumn{6}{p{0.97\linewidth}}{\textbf{Unexpected: FP16 wrong, P2 Wanda 50\% right} (manifest position 15). \emph{Removing ice from car: The man cleans the snow under his windshield wipers. We see the building behind the car. We do a 360 spin to see the parking lot. the man}} \\
+\multicolumn{6}{p{0.97\linewidth}}{A: finishes and turns off the wipers.; B$^\star$: opens the doors on his car and gets in.; C: finishes and slides out of the car.; D: puts up the camera.} \\
+\cmidrule(lr){1-6}
+FP16 & \textbf{-0.463} & -0.510 & -0.539 & -1.229 & A \\
+P2 Wanda 50\% & -0.644 & \textbf{-0.556} & -0.619 & -0.830 & B \checkmark \\
 \bottomrule
 \end{tabular}
 \end{table}
